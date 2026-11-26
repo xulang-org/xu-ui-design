@@ -91,8 +91,8 @@ pub fn chart_appearance(dark bool) widgets.ChartAppearance {
 }
 
 pub fn prepare_frame(frame $&draw.Frame, dark bool) int {
-    frame.set_bg(canvas(dark)) or >>
-    frame.set_color(text(dark)) or >>
+    frame.set_bg(canvas(dark)) >>>
+    frame.set_color(text(dark)) >>>
     << 0
 }
 

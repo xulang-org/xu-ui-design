@@ -64,20 +64,20 @@ XUUI 的绘图体系由 `#ui/draw` 2D 画布记录器与 `#ui/widgets.Chart` 数
 
 pub fn paint_demo(ctx &draw.Context, identity &ui.CanvasEvent, dark bool) int {
     $frame := ctx.new_frame(4096)
-    frame.begin() or >>
-    xuui_tokens.prepare_frame($&frame, dark) or >>
+    frame.begin() >>>
+    xuui_tokens.prepare_frame($&frame, dark) >>>
 
     $path := draw.new_path(256)
-    path.move_to(24.0, 96.0) or >>
-    path.cubic_to(96.0, 32.0, 168.0, 128.0, 240.0, 48.0) or >>
+    path.move_to(24.0, 96.0) >>>
+    path.cubic_to(96.0, 32.0, 168.0, 128.0, 240.0, 48.0) >>>
     stroke := draw.stroke_options(2.0)
-    frame.stroke_path(&path, xuui_tokens.chart_1(dark), &stroke) or >>
+    frame.stroke_path(&path, xuui_tokens.chart_1(dark), &stroke) >>>
 
     bounds := layout.rect(24.0, 120.0, 480.0, 240.0)
-    $chart := widgets.chart(ctx, identity, 1, &bounds) or >>
+    $chart := widgets.chart(ctx, identity, 1, &bounds) >>>
     appearance := xuui_tokens.chart_appearance(dark)
-    chart.set_appearance(&appearance) or >>
-    << frame.present() or >>
+    chart.set_appearance(&appearance) >>>
+    << frame.present() >>>
 }
 ```
 
