@@ -6,7 +6,8 @@ Navigation reflects content structure. Primary navigation answers "Which area am
 
 - Page navigation uses real hash links and supports refresh, forward and back.
 - The current location uses aria-current="page", together with a change in shape or text.
-- Navigation groups have visible headings and avoid mixing resources, actions and status. The main navigation keeps entries for resource areas. The directory of 12 standards expands on demand through a native details element and is expanded by default while reading a standard.
+- Navigation groups have visible headings and avoid mixing resources, actions and status. The main navigation keeps entries for resource areas. The directory of 14 standards expands on demand through a native details element and is expanded by default while reading a standard.
+- Multi-level breadcrumbs keep parent paths (such as Standards and Component Lab) clickable so users can jump back cleanly.
 - Headings follow the h1 → h2 → h3 hierarchy. Each page has only one h1.
 - The in-page table of contents uses directly accessible section links, such as #/standards/05-icons#section-2. After navigation, focus moves to the section heading, and the fixed top bar must not cover the heading. On narrow screens, the table of contents sits above the body text and collapses with a native details element.
 

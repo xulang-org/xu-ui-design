@@ -6,7 +6,7 @@ Design standards are product content of this repository and live in standards/. 
 
 | Source | Generated or consumed output |
 | --- | --- |
-| tokens/tokens.json | assets/tokens.css, native Editor adaptation, basic showcase, contrast ratio checks |
+| tokens/tokens.json | assets/tokens.css, native Styles/Editor/Chart/Frame adaptation, basic showcase, contrast ratio checks |
 | icons/catalog.json | SVG sprite, standalone SVGs, searchable showcase |
 | standards/index.json and Markdown | Documentation navigation, online reading and source download |
 | src/components.css | Reusable reference component styles |
@@ -42,4 +42,4 @@ Each build also outputs versioned resource packages, SHA256SUMS and a per-file m
 
 ## Delivery gates
 
-check validates token structure, defined color combinations, the SVG allowlist, documentation links and build resources. Playwright checks behavior in Chromium, Firefox and WebKit. axe covers eight components in both themes on narrow screens, and a fixed Linux Chromium baseline checks visuals. Navigation, themes, screen readers and real tasks are checked manually in addition. Record the actual scope of checks, and do not use automated color checks in place of full accessibility acceptance.
+check validates token structure, defined color combinations, the SVG allowlist, documentation links and build resources. Playwright checks behavior in Chromium, Firefox and WebKit. axe covers all 18 component contracts in both themes on narrow screens, and a fixed Linux Chromium baseline checks visuals. Navigation, themes, screen readers and real tasks are checked manually in addition. Record the actual scope of checks, and do not use automated color checks in place of full accessibility acceptance.

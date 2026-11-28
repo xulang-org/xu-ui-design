@@ -26,8 +26,8 @@
       "zh-CN": "文本输入"
     },
     "group": {
-      "en": "Input",
-      "zh-CN": "输入"
+      "en": "Forms & Input",
+      "zh-CN": "表单与输入"
     },
     "summary": {
       "en": "Labels, help, errors and input recovery",
@@ -186,8 +186,8 @@
       "zh-CN": "开关 Switch"
     },
     "group": {
-      "en": "Forms",
-      "zh-CN": "表单"
+      "en": "Forms & Input",
+      "zh-CN": "表单与输入"
     },
     "summary": {
       "en": "Immediate binary toggle switch with instant state readout and disabled preconditions",
@@ -206,8 +206,8 @@
       "zh-CN": "单选组与选项行"
     },
     "group": {
-      "en": "Forms",
-      "zh-CN": "表单"
+      "en": "Forms & Input",
+      "zh-CN": "表单与输入"
     },
     "summary": {
       "en": "Mutually exclusive single-choice option rows with fieldset semantics and keyboard arrows",
@@ -226,8 +226,8 @@
       "zh-CN": "滑块 Slider"
     },
     "group": {
-      "en": "Forms",
-      "zh-CN": "表单"
+      "en": "Forms & Input",
+      "zh-CN": "表单与输入"
     },
     "summary": {
       "en": "Bounded continuous or stepped numeric adjustment with thumb target and tabular readout",
@@ -326,8 +326,8 @@
       "zh-CN": "富文本编辑器"
     },
     "group": {
-      "en": "Input",
-      "zh-CN": "输入"
+      "en": "Forms & Input",
+      "zh-CN": "表单与输入"
     },
     "summary": {
       "en": "Formatted text, toolbar, inline runs, blocks and assistive tech",

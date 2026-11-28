@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.1.1-dev.5
+
+- Unify keyboard focus across Web components and native `xuui_tokens` to flush 2 px Cinnabar boundaries (`--xu-focus`, with `--xu-on-brand` on solid brand controls and `--xu-danger` on invalid controls).
+- Unify control craft across themes and browsers: custom checkboxes/radios/ranges, consistent `danger` hover/active states, translucent topbar, unified `<details>` disclosures, elevation tokens (`shadow-sm/md/lg`, `radius-xl`), clickable multi-level breadcrumbs and one-click code block copy.
+- Complete missing interactive demos for `richtext` and `workspace`, upgrade `table` with row selection and inline cell editing, and fix Markdown rendering for bold text and nested lists.
+- Unify Component Lab search and group taxonomy, expand Foundations geometry/elevation previews, add icon `<use>` reference copying and upgrade `xu/xuui_tokens/mod.xu` to SDK 0.14.3 `Styles`.
+
 ## 0.1.1-dev.4
 
 - Add XU press/stamp/settle motion, in-place copy/save receipts, continuous tab indicators and an interactive motion standard.

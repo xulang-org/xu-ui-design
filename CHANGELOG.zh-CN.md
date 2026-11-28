@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.1.1-dev.5
+
+- 统一 Web 与原生 `xuui_tokens` 的键盘焦点契约为 2 px 贴边朱砂轮廓（`--xu-focus`；实心品牌控件使用 `--xu-on-brand`，错误输入保留 `--xu-danger`）。
+- 统一跨端与跨浏览器控件质感：自定义复选框／单选框／滑块轨道、修正 `danger` 悬停态、半透明毛玻璃顶栏、统一原生 `<details>` 折叠指示、新增层级阴影与圆角 Token（`shadow-sm/md/lg`、`radius-xl`）、可点击多级面包屑与代码块一键复制。
+- 补齐 `richtext` 与 `workspace` 交互契约演示与控制器，升级 `table` 支持行勾选与行内编辑，修复 Markdown 加粗与嵌套列表渲染。
+- 统一组件实验室分组检索与基础展厅几何预览，新增图标 `<use>` 引用复制，并将 `xu/xuui_tokens/mod.xu` 升级至 XU SDK 0.14.3 完整 `Styles` 映射。
+
 ## 0.1.1-dev.4
 
 - 新增 XU 按下／落印／归位动效、复制与保存原位回执、连续页签指示线及可操作的动效标准页。

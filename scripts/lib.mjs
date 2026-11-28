@@ -15,19 +15,27 @@ export const contrast = (a, b) => {
 };
 
 // This intentionally small renderer accepts the authored subset only: headings,
-// paragraphs, unordered lists, pipe tables, fenced code, inline code and links.
-// Raw HTML is escaped. Links are restricted to HTTPS and local standard files.
+// paragraphs, unordered lists (with 2-space nesting), pipe tables, fenced code,
+// inline code, emphasis and links. Raw HTML is escaped. Links are restricted to
+// HTTPS and local standard files.
 export function markdown(source, locale = 'zh-CN') {
   const inline = (line) => {
     const protectedText = [];
     const protect = (html) => `\u0000${protectedText.push(html) - 1}\u0000`;
-    const encoded = line.replace(/`([^`]+)`/g, (_, code) => protect(`<code>${escape(code)}</code>`))
+    const encoded = line
+      .replace(/`([^`]+)`/g, (_, code) => protect(`<code>${escape(code)}</code>`))
       .replace(/\[([^\]]+)\]\(([^\s)]+)\)/g, (_, label, url) => {
         const local = url.match(/^([a-z0-9-]+)(?:\.zh-CN)?\.md$/);
         if (!local && !/^https:\/\//.test(url)) throw new Error(`Unsupported Markdown link: ${url}`);
         return protect(`<a href="${escape(local ? `#/standards/${local[1]}` : url)}">${escape(label)}</a>`);
-      });
-    return escape(encoded).replace(/\u0000(\d+)\u0000/g, (_, n) => protectedText[Number(n)]);
+      })
+      .replace(/\*\*([^*\n]+)\*\*/g, (_, text) => protect(`<strong>${escape(text)}</strong>`))
+      .replace(/(^|[\s（(「【])\*([^*\s][^*\n]*?[^*\s]|[^*\s])\*(?=$|[\s，。、；：）)」】.,!?])/g, (_, pre, text) => `${pre}${protect(`<em>${escape(text)}</em>`)}`);
+    let output = escape(encoded);
+    while (/\u0000\d+\u0000/.test(output)) {
+      output = output.replace(/\u0000(\d+)\u0000/g, (_, n) => protectedText[Number(n)]);
+    }
+    return output;
   };
   const lines = source.replace(/\r/g, '').split('\n');
   const result = [];
@@ -36,14 +44,18 @@ export function markdown(source, locale = 'zh-CN') {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
     if (line.startsWith('```')) {
+      const lang = line.slice(3).trim();
       const code = [];
       i++;
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
       if (i === lines.length) throw new Error('Unclosed Markdown fence');
       i++;
-      result.push(`<pre tabindex="0"><code>${escape(code.join('\n'))}</code></pre>`);
-    } else if (/^#{1,3} /.test(line)) {
-      const [, marks, title] = line.match(/^(#{1,3}) (.+)$/);
+      const langLabel = lang ? lang.toUpperCase() : (locale === 'en' ? 'CODE' : '代码');
+      const copyLabel = locale === 'en' ? 'Copy' : '复制';
+      const copyAria = locale === 'en' ? 'Copy code' : '复制代码';
+      result.push(`<div class="xu-code-block"><div class="xu-code-header"><span class="xu-code-lang">${escape(langLabel)}</span><button type="button" class="xu-button ghost xu-code-copy" data-size="sm" data-copy-code aria-label="${copyAria}">${copyLabel}</button></div><pre tabindex="0"><code>${escape(code.join('\n'))}</code></pre></div>`);
+    } else if (/^#{1,4} /.test(line)) {
+      const [, marks, title] = line.match(/^(#{1,4}) (.+)$/);
       result.push(`<h${marks.length}>${inline(title)}</h${marks.length}>`);
       i++;
     } else if (line.startsWith('|') && /^\|[\s:|-]+\|$/.test(lines[i + 1] || '')) {
@@ -54,11 +66,18 @@ export function markdown(source, locale = 'zh-CN') {
       result.push(`<div class="table-scroll" role="region" aria-label="${locale === 'en' ? 'Specification table' : '规范参数表'}" tabindex="0"><table><thead><tr>${headers.map((v) => `<th scope="col">${inline(v)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((v) => `<td>${inline(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
     } else if (line.startsWith('- ')) {
       const items = [];
-      while (i < lines.length && lines[i].startsWith('- ')) items.push(`<li>${inline(lines[i++].slice(2))}</li>`);
+      while (i < lines.length && lines[i].startsWith('- ')) {
+        const itemText = inline(lines[i++].slice(2));
+        const nested = [];
+        while (i < lines.length && /^  +- /.test(lines[i])) {
+          nested.push(`<li>${inline(lines[i++].replace(/^  +- /, ''))}</li>`);
+        }
+        items.push(nested.length ? `<li>${itemText}<ul>${nested.join('')}</ul></li>` : `<li>${itemText}</li>`);
+      }
       result.push(`<ul>${items.join('')}</ul>`);
     } else {
       const paragraph = [];
-      while (i < lines.length && lines[i].trim() && !/^(#|\||- |```)/.test(lines[i])) paragraph.push(lines[i++]);
+      while (i < lines.length && lines[i].trim() && !/^(#|\|| {0,4}- |```)/.test(lines[i])) paragraph.push(lines[i++]);
       if (!paragraph.length) throw new Error(`Unsupported Markdown: ${line}`);
       result.push(`<p>${inline(paragraph.join(' '))}</p>`);
     }

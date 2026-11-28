@@ -2,6 +2,10 @@
 
 [English](MIGRATIONS.md) · [简体中文](MIGRATIONS.zh-CN.md)
 
+## 0.1.1-dev.4 → 0.1.1-dev.5
+
+Update `tokens.css`, `components.css`, `interactions.js` and `xu/xuui_tokens/mod.xu` together. `--xu-focus` now aligns with Cinnabar (`#ff5274` dark / `#be123c` light) using a flush 2 px boundary (`outline-offset: -2px`). New tokens are `radius-xl`, `shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-color` and `surface-tint`. `interactions.js` additionally exports `mountRichText` and `mountWorkspace`. `xu/xuui_tokens/mod.xu` adds `styles(dark)`, `dark_styles()`, `light_styles()` and `shadow_color(dark)` for XU SDK 0.14.3+ while retaining `editor_styles(dark)` and `chart_appearance(dark)` (`chart.ChartAppearance`).
+
 ## 0.1.1-dev.3 → 0.1.1-dev.4
 
 New motion resources are assets/motion.js and assets/motion.css. Update tokens.css and the behavior files together: interactions.js now imports its sibling motion.js, including the English edition under assets/en/. Existing mount function names and DOM contracts remain unchanged. The new tokens are duration-enter and motion-distance; existing timing values stay the same. No external runtime package is required.

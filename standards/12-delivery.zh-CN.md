@@ -6,7 +6,7 @@
 
 | 来源 | 生成或消费结果 |
 | --- | --- |
-| tokens/tokens.json | assets/tokens.css、原生 Editor 适配、基础展厅、对比度检查 |
+| tokens/tokens.json | assets/tokens.css、原生 Styles／Editor／Chart／Frame 适配、基础展厅、对比度检查 |
 | icons/catalog.json | SVG sprite、独立 SVG、检索展厅 |
 | standards/index.json 与 Markdown | 文档导航、在线阅读和源码下载 |
 | src/components.css | 可复用的参考组件样式 |
@@ -42,4 +42,4 @@ CI 为 PR、dev 和 main 构建并验收；Pages 仅在 main 通过资源检查�
 
 ## 交付门槛
 
-check 验证 Token 结构、定义配色组合、SVG 白名单、文档链接和构建资源。Playwright 在 Chromium、Firefox、WebKit 检查行为；axe 覆盖八组件双主题窄屏，固定 Linux Chromium 基线检查视觉。人工另检导航、主题、屏幕阅读器与实际任务。记录实际检查范围，不以自动颜色检查替代完整可访问性验收。
+check 验证 Token 结构、定义配色组合、SVG 白名单、文档链接和构建资源。Playwright 在 Chromium、Firefox、WebKit 检查行为；axe 覆盖全部 18 个组件契约双主题窄屏，固定 Linux Chromium 基线检查视觉。人工另检导航、主题、屏幕阅读器与实际任务。记录实际检查范围，不以自动颜色检查替代完整可访问性验收。

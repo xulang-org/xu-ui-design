@@ -90,33 +90,187 @@ export function mountTabs(root) {
 
 export function mountPagedTable(root, records) {
   const abort = new AbortController(), opts = { signal:abort.signal };
+  const items = records.map((item, idx) => ({ ...item, id: idx }));
   const input = root.querySelector('[data-table-search]'), body = root.querySelector('tbody');
   const previous = root.querySelector('[data-previous]'), next = root.querySelector('[data-next]');
-  const status = root.querySelector('[role="status"]'), clear = root.querySelector('[data-clear]');
+  const status = root.querySelector('.pagination [role="status"]'), clear = root.querySelector('[data-clear]');
   const sort = root.querySelector('[data-sort]');
-  let page = 1, ascending = true;
+  const selectAll = root.querySelector('[data-table-select-all]');
+  const batchBar = root.querySelector('[data-table-batch]');
+  const selectedCount = root.querySelector('[data-table-selected-count]');
+  const clearSelection = root.querySelector('[data-table-clear-selection]');
+  const feedback = root.querySelector('[data-table-feedback]');
+  const selected = new Set();
+  let page = 1, ascending = true, editingId = null;
   const size = 4;
-  const update = () => {
+  const announce = (msg) => { if (feedback) feedback.textContent = msg; };
+  const visibleRows = () => {
     const query = input.value.trim().toLowerCase();
-    const rows = records.filter((item) => `${item.name} ${item.platform}`.toLowerCase().includes(query)).sort((a,b) => ascending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+    return items.filter((item) => `${item.name} ${item.platform}`.toLowerCase().includes(query))
+      .sort((a,b) => ascending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+  };
+  const syncSelectionChrome = (pageRows) => {
+    if (selectAll) {
+      const checkedOnPage = pageRows.filter((item) => selected.has(item.id)).length;
+      selectAll.disabled = pageRows.length === 0;
+      selectAll.checked = pageRows.length > 0 && checkedOnPage === pageRows.length;
+      selectAll.indeterminate = checkedOnPage > 0 && checkedOnPage < pageRows.length;
+    }
+    if (batchBar && selectedCount) {
+      batchBar.hidden = selected.size === 0;
+      selectedCount.textContent = `已选择 ${selected.size} 项`;
+    }
+  };
+  const update = (focusRowId = null) => {
+    const query = input.value.trim().toLowerCase();
+    const rows = visibleRows();
     const pages = Math.max(1,Math.ceil(rows.length/size)); page = Math.min(page,pages);
+    const pageRows = rows.slice((page-1)*size,page*size);
     body.replaceChildren();
-    rows.slice((page-1)*size,page*size).forEach((item) => {
+    pageRows.forEach((item) => {
       const row = document.createElement('tr');
-      [item.name,item.platform,item.status].forEach((value) => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });
+      const checkCell = document.createElement('td');
+      checkCell.className = 'table-check-col';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'xu-checkbox';
+      box.dataset.rowSelect = String(item.id);
+      box.checked = selected.has(item.id);
+      box.setAttribute('aria-label', `选择 ${item.name}`);
+      checkCell.append(box);
+      row.append(checkCell);
+
+      const nameCell = document.createElement('td');
+      if (editingId === item.id) {
+        const wrap = document.createElement('div');
+        wrap.className = 'table-cell-edit-wrap';
+        const editor = document.createElement('input');
+        editor.type = 'text';
+        editor.className = 'xu-input';
+        editor.value = item.name;
+        editor.maxLength = 40;
+        editor.dataset.cellInput = String(item.id);
+        editor.setAttribute('aria-label', `编辑 ${item.name} 名称`);
+        wrap.append(editor);
+        nameCell.append(wrap);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'table-cell-btn';
+        btn.dataset.editRow = String(item.id);
+        btn.setAttribute('aria-label', `编辑 ${item.name}`);
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = item.name;
+        const svgNs = 'http://www.w3.org/2000/svg';
+        const pencil = document.createElementNS(svgNs, 'svg');
+        pencil.setAttribute('class', 'xu-icon');
+        pencil.setAttribute('aria-hidden', 'true');
+        pencil.setAttribute('focusable', 'false');
+        const use = document.createElementNS(svgNs, 'use');
+        use.setAttribute('href', './assets/icons.svg#pencil');
+        pencil.append(use);
+        btn.append(labelSpan, pencil);
+        nameCell.append(btn);
+      }
+      row.append(nameCell);
+
+      const platformCell = document.createElement('td');
+      platformCell.className = 'mono small';
+      platformCell.textContent = item.platform;
+      row.append(platformCell);
+
+      const statusCell = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `xu-badge ${item.status === '进行中' ? 'success' : 'warning'}`;
+      badge.textContent = item.status;
+      statusCell.append(badge);
+      row.append(statusCell);
+
       body.append(row);
     });
-    if (!rows.length) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 3; cell.textContent = '没有匹配的项目，请清空筛选。'; row.append(cell); body.append(row); }
+    if (!rows.length) {
+      const row = document.createElement('tr'), cell = document.createElement('td');
+      cell.colSpan = 4; cell.textContent = '没有匹配的项目，请清空筛选。';
+      row.append(cell); body.append(row);
+    }
     previous.disabled = page === 1; next.disabled = page === pages;
     status.textContent = `记录数：${rows.length} · 页码 ${page} / ${pages}`;
     sort.closest('th').setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
     clear.hidden = !query;
+    syncSelectionChrome(pageRows);
+    if (editingId !== null) {
+      const activeInput = body.querySelector(`[data-cell-input="${editingId}"]`);
+      activeInput?.focus();
+      activeInput?.select();
+    } else if (focusRowId !== null) {
+      body.querySelector(`[data-edit-row="${focusRowId}"]`)?.focus();
+    }
   };
-  input.addEventListener('input', () => { page=1; update(); }, opts);
-  previous.addEventListener('click', () => { page--; update(); }, opts);
-  next.addEventListener('click', () => { page++; update(); }, opts);
-  sort.addEventListener('click', () => { ascending=!ascending; update(); }, opts);
-  clear.addEventListener('click', () => { input.value=''; page=1; update(); input.focus(); }, opts);
+  body.addEventListener('change', (event) => {
+    const box = event.target.closest('[data-row-select]');
+    if (!box) return;
+    const id = Number(box.dataset.rowSelect);
+    if (box.checked) selected.add(id);
+    else selected.delete(id);
+    const rows = visibleRows();
+    syncSelectionChrome(rows.slice((page-1)*size,page*size));
+    announce(`已选择 ${selected.size} 项。`);
+  }, opts);
+  body.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-edit-row]');
+    if (!btn) return;
+    editingId = Number(btn.dataset.editRow);
+    update();
+  }, opts);
+  body.addEventListener('keydown', (event) => {
+    const btn = event.target.closest('[data-edit-row]');
+    if (btn && event.key === 'F2') {
+      event.preventDefault();
+      editingId = Number(btn.dataset.editRow);
+      update();
+      return;
+    }
+    const cellInput = event.target.closest('[data-cell-input]');
+    if (!cellInput) return;
+    const id = Number(cellInput.dataset.cellInput);
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const value = cellInput.value.trim();
+      const target = items.find((item) => item.id === id);
+      if (target && value) {
+        target.name = value;
+        editingId = null;
+        update(id);
+        announce(`已更新项目名称：${value}`);
+      } else {
+        editingId = null;
+        update(id);
+        announce('名称不能为空，已保留原值。');
+      }
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      editingId = null;
+      update(id);
+      announce('已取消行内编辑，保留原值。');
+    }
+  }, opts);
+  selectAll?.addEventListener('change', () => {
+    const pageRows = visibleRows().slice((page-1)*size,page*size);
+    if (selectAll.checked) pageRows.forEach((item) => selected.add(item.id));
+    else pageRows.forEach((item) => selected.delete(item.id));
+    update();
+    announce(`已选择 ${selected.size} 项。`);
+  }, opts);
+  clearSelection?.addEventListener('click', () => {
+    selected.clear();
+    update();
+    announce('已清空所有行选择。');
+  }, opts);
+  input.addEventListener('input', () => { page=1; editingId = null; update(); }, opts);
+  previous.addEventListener('click', () => { page--; editingId = null; update(); }, opts);
+  next.addEventListener('click', () => { page++; editingId = null; update(); }, opts);
+  sort.addEventListener('click', () => { ascending=!ascending; editingId = null; update(); }, opts);
+  clear.addEventListener('click', () => { input.value=''; page=1; editingId = null; update(); input.focus(); }, opts);
   update(); return () => {abort.abort();disposeMotion(root);};
 }
 
@@ -651,9 +805,17 @@ export function mountPhone(root) {
     sync(false);
     showSnackbar('已恢复全部任务显示。');
   }, opts);
+  const syncSliderPct = (slider) => {
+    if (!slider) return;
+    const min = Number(slider.min || 0), max = Number(slider.max || 100);
+    const pct = max > min ? ((Number(slider.value) - min) / (max - min)) * 100 : 0;
+    slider.style.setProperty('--range-pct', `${pct}%`);
+  };
+  syncSliderPct(phoneSlider);
   phoneSlider?.addEventListener('input', () => {
     const val = phoneSlider.value;
     phoneSlider.setAttribute('aria-valuetext', `${val}%`);
+    syncSliderPct(phoneSlider);
     if (phoneSliderOut) phoneSliderOut.textContent = `${val}%`;
   }, opts);
   phoneRadios.forEach((radio) => radio.addEventListener('change', (event) => {
@@ -700,14 +862,17 @@ export function mountRadio(root) {
 export function mountSlider(root) {
   const abort = new AbortController(), opts = { signal: abort.signal };
   const input = root.querySelector('[data-slider-input]');
+  const locked = root.querySelector('#slider-locked');
   const output = root.querySelector('[data-slider-output]');
   const statusEl = root.querySelector('[data-slider-status]');
+  if (locked) locked.style.setProperty('--range-pct', '80%');
   const apply = (raw) => {
     if (!input) return;
     const min = Number(input.min || 0), max = Number(input.max || 100), step = Number(input.step || 1);
     const clamped = Math.max(min, Math.min(max, Math.round(Number(raw) / step) * step));
     input.value = String(clamped);
     input.setAttribute('aria-valuetext', `${clamped}%`);
+    input.style.setProperty('--range-pct', `${max > min ? ((clamped - min) / (max - min)) * 100 : 0}%`);
     if (output) output.textContent = `${clamped}%`;
     if (statusEl) statusEl.textContent = `当前触觉强度：${clamped}%`;
   };
@@ -833,4 +998,446 @@ export function mountDialog(root) {
     if (modal?.open) modal.close();
     abort.abort();
   };
+}
+
+export function mountRichText(root) {
+  const abort = new AbortController(), opts = { signal: abort.signal };
+  const editor = root.querySelector('[data-rt-editor]');
+  const tools = all(root, '[data-rt-cmd]');
+  const modes = all(root, '[data-rt-mode]');
+  const linkBar = root.querySelector('[data-rt-link-bar]');
+  const linkInput = root.querySelector('[data-rt-link-input]');
+  const linkCancel = root.querySelector('[data-rt-link-cancel]');
+  const countEl = root.querySelector('[data-rt-count]');
+  const statusEl = root.querySelector('[data-rt-status]');
+  let mode = 'edit';
+  let composing = false;
+  let savedRange = null;
+
+  const findAncestor = (node, selector) => {
+    let cur = node?.nodeType === 3 ? node.parentElement : node;
+    while (cur && cur !== editor) {
+      if (cur.matches?.(selector)) return cur;
+      cur = cur.parentElement;
+    }
+    return null;
+  };
+  const currentRange = () => {
+    const sel = window.getSelection();
+    if (sel?.rangeCount && editor.contains(sel.anchorNode)) return sel.getRangeAt(0);
+    return null;
+  };
+  const syncPressed = () => {
+    const range = currentRange();
+    const anchor = range?.startContainer || editor.firstElementChild || editor;
+    const checks = {
+      bold: Boolean(findAncestor(anchor, 'strong, b')),
+      italic: Boolean(findAncestor(anchor, 'em, i')),
+      underline: Boolean(findAncestor(anchor, 'u')),
+      code: Boolean(findAncestor(anchor, 'code')),
+      heading: Boolean(findAncestor(anchor, 'h2')),
+      list: Boolean(findAncestor(anchor, 'ul')),
+      link: Boolean(findAncestor(anchor, 'a')) || !linkBar?.hidden
+    };
+    tools.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Boolean(checks[btn.dataset.rtCmd])));
+    });
+  };
+  const updateMetrics = () => {
+    const text = editor.textContent.replace(/\u200B/g, '').trim();
+    editor.dataset.empty = String(text.length === 0);
+    if (countEl) countEl.textContent = `${text.length} 字符`;
+    syncPressed();
+  };
+  const unwrapElement = (el) => {
+    const parent = el.parentNode;
+    while (el.firstChild) parent.insertBefore(el.firstChild, el);
+    parent.removeChild(el);
+  };
+  const toggleInline = (tagName, label) => {
+    const range = currentRange();
+    const active = range ? findAncestor(range.commonAncestorContainer, tagName) : null;
+    if (active) {
+      unwrapElement(active);
+      statusEl.textContent = `已取消${label}格式。`;
+    } else if (range && !range.collapsed) {
+      const node = document.createElement(tagName);
+      node.append(range.extractContents());
+      range.insertNode(node);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      const next = document.createRange();
+      next.selectNodeContents(node);
+      sel?.addRange(next);
+      statusEl.textContent = `已应用${label}格式。`;
+    } else {
+      const existing = editor.querySelector(tagName);
+      if (existing && !range) {
+        unwrapElement(existing);
+        statusEl.textContent = `已取消${label}格式。`;
+      } else {
+        const node = document.createElement(tagName);
+        node.textContent = label;
+        const block = (range && findAncestor(range.startContainer, 'p, h2, li')) || editor.lastElementChild || editor;
+        if (block === editor) {
+          const p = document.createElement('p');
+          p.append(node);
+          editor.append(p);
+        } else {
+          block.append(document.createTextNode(' '), node);
+        }
+        statusEl.textContent = `已插入${label}片段。`;
+      }
+    }
+    updateMetrics();
+  };
+  const toggleHeading = () => {
+    const range = currentRange();
+    const block = (range && findAncestor(range.startContainer, 'p, h2')) || editor.querySelector('h2, p');
+    if (!block) return;
+    const nextTag = block.tagName === 'H2' ? 'p' : 'h2';
+    const next = document.createElement(nextTag);
+    next.append(...block.childNodes);
+    block.replaceWith(next);
+    statusEl.textContent = nextTag === 'h2' ? '已切换为二级标题。' : '已恢复普通段落。';
+    updateMetrics();
+  };
+  const toggleList = () => {
+    const range = currentRange();
+    const ul = (range && findAncestor(range.startContainer, 'ul')) || editor.querySelector('ul');
+    if (ul) {
+      const frag = document.createDocumentFragment();
+      all(ul, 'li').forEach((li) => {
+        const p = document.createElement('p');
+        p.append(...li.childNodes);
+        frag.append(p);
+      });
+      ul.replaceWith(frag);
+      statusEl.textContent = '已取消项目列表。';
+    } else {
+      const block = (range && findAncestor(range.startContainer, 'p, h2')) || editor.querySelector('p, h2');
+      const list = document.createElement('ul');
+      const li = document.createElement('li');
+      if (block) {
+        li.append(...block.childNodes);
+        list.append(li);
+        block.replaceWith(list);
+      } else {
+        li.textContent = '列表条目';
+        list.append(li);
+        editor.append(list);
+      }
+      statusEl.textContent = '已切换为项目列表。';
+    }
+    updateMetrics();
+  };
+  const openLinkBar = () => {
+    savedRange = currentRange()?.cloneRange() || null;
+    linkBar.hidden = false;
+    syncPressed();
+    linkInput?.focus();
+    linkInput?.select();
+    statusEl.textContent = '请输入链接地址后按应用链接。';
+  };
+  const closeLinkBar = (restore = true) => {
+    linkBar.hidden = true;
+    syncPressed();
+    if (restore) editor.focus();
+  };
+  const runCommand = (cmd) => {
+    if (mode !== 'edit') return;
+    if (composing) {
+      statusEl.textContent = 'IME 组合输入中，工具栏动作已延后。';
+      return;
+    }
+    if (cmd === 'bold') toggleInline('strong', '加粗');
+    else if (cmd === 'italic') toggleInline('em', '斜体');
+    else if (cmd === 'underline') toggleInline('u', '下划线');
+    else if (cmd === 'code') toggleInline('code', '行内代码');
+    else if (cmd === 'heading') toggleHeading();
+    else if (cmd === 'list') toggleList();
+    else if (cmd === 'link') openLinkBar();
+  };
+  const setMode = (nextMode) => {
+    mode = nextMode;
+    modes.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.rtMode === mode)));
+    const editable = mode === 'edit';
+    editor.contentEditable = editable ? 'true' : 'false';
+    editor.tabIndex = mode === 'disabled' ? -1 : 0;
+    if (mode === 'readonly') editor.setAttribute('aria-readonly', 'true');
+    else editor.removeAttribute('aria-readonly');
+    if (mode === 'disabled') editor.setAttribute('aria-disabled', 'true');
+    else editor.removeAttribute('aria-disabled');
+    tools.forEach((btn) => { btn.disabled = !editable; });
+    if (!editable) closeLinkBar(false);
+    const messages = {
+      edit: '当前模式：可编辑。',
+      readonly: '当前模式：只读（可选中复制，不可编辑）。',
+      disabled: '当前模式：已禁用。'
+    };
+    statusEl.textContent = messages[mode];
+  };
+
+  tools.forEach((btn) => btn.addEventListener('click', () => runCommand(btn.dataset.rtCmd), opts));
+  modes.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.rtMode), opts));
+  linkBar?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const raw = linkInput?.value.trim() || '';
+    if (!raw || !/^https?:\/\//i.test(raw)) {
+      statusEl.textContent = '请输入以 https:// 或 http:// 开头的有效链接。';
+      linkInput?.focus();
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = raw;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    if (savedRange && !savedRange.collapsed && editor.contains(savedRange.commonAncestorContainer)) {
+      a.append(savedRange.extractContents());
+      savedRange.insertNode(a);
+    } else {
+      a.textContent = raw;
+      const targetBlock = editor.lastElementChild || editor;
+      if (targetBlock === editor) {
+        const p = document.createElement('p');
+        p.append(a);
+        editor.append(p);
+      } else {
+        targetBlock.append(document.createTextNode(' '), a);
+      }
+    }
+    closeLinkBar(true);
+    updateMetrics();
+    statusEl.textContent = `已插入链接：${raw}`;
+  }, opts);
+  linkCancel?.addEventListener('click', () => {
+    closeLinkBar(true);
+    statusEl.textContent = '已取消插入链接。';
+  }, opts);
+  editor.addEventListener('compositionstart', () => {
+    composing = true;
+    statusEl.textContent = 'IME 组合输入中，已暂缓工具栏动作。';
+  }, opts);
+  editor.addEventListener('compositionend', () => {
+    composing = false;
+    updateMetrics();
+    statusEl.textContent = '已完成组合输入提交。';
+  }, opts);
+  editor.addEventListener('input', updateMetrics, opts);
+  editor.addEventListener('keyup', syncPressed, opts);
+  editor.addEventListener('mouseup', syncPressed, opts);
+  editor.addEventListener('keydown', (event) => {
+    if (mode !== 'edit' || composing) return;
+    const mod = event.ctrlKey || event.metaKey;
+    if (!mod) return;
+    const key = event.key.toLowerCase();
+    if (key === 'b') { event.preventDefault(); runCommand('bold'); }
+    else if (key === 'i') { event.preventDefault(); runCommand('italic'); }
+    else if (key === 'u') { event.preventDefault(); runCommand('underline'); }
+    else if (key === 'k') { event.preventDefault(); runCommand('link'); }
+  }, opts);
+
+  setMode('edit');
+  updateMetrics();
+  return () => { abort.abort(); disposeMotion(root); };
+}
+
+export function mountWorkspace(root) {
+  const abort = new AbortController(), opts = { signal: abort.signal };
+  const grid = root.querySelector('[data-ws-grid]');
+  const panes = all(root, '[data-ws-pane]');
+  const presets = all(root, '[data-ws-preset]');
+  const resetBtn = root.querySelector('[data-ws-reset]');
+  const moveBar = root.querySelector('[data-ws-move-bar]');
+  const moveLabel = root.querySelector('[data-ws-move-label]');
+  const confirmMoveBtn = root.querySelector('[data-ws-confirm]');
+  const cancelMoveBtn = root.querySelector('[data-ws-cancel]');
+  const statusEl = root.querySelector('[data-ws-status]');
+
+  const names = { files: '文件树', editor: '代码编辑器', terminal: '终端输出' };
+  let preset = 'default';
+  let slots = { files: 'left', editor: 'main', terminal: 'bottom' };
+  let maximized = null;
+  let movingId = null;
+  let candidateSlot = null;
+  let draggedId = null;
+
+  const slotList = () => (preset === 'focus' ? ['main', 'right', 'bottom'] : ['left', 'main', 'bottom']);
+  const paneAt = (slot) => Object.keys(slots).find((id) => slots[id] === slot);
+  const swapSlots = (id, targetSlot) => {
+    const fromSlot = slots[id];
+    const occupant = paneAt(targetSlot);
+    if (occupant && occupant !== id) slots[occupant] = fromSlot;
+    slots[id] = targetSlot;
+  };
+  const render = (animate = false) => {
+    grid.dataset.preset = preset;
+    grid.dataset.maximized = String(Boolean(maximized));
+    presets.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.wsPreset === preset)));
+    panes.forEach((pane) => {
+      const id = pane.dataset.wsPane;
+      const slot = maximized === id ? 'main' : slots[id];
+      pane.dataset.slot = slot;
+      pane.hidden = Boolean(maximized && maximized !== id);
+      pane.dataset.moving = String(movingId === id);
+      pane.dataset.dropActive = String(Boolean(movingId && slots[id] === candidateSlot && id !== movingId));
+      const tag = pane.querySelector('[data-ws-slot-label]');
+      if (tag) tag.textContent = slot;
+      const moveBtn = pane.querySelector('[data-ws-move]');
+      if (moveBtn) moveBtn.setAttribute('aria-pressed', String(movingId === id));
+      const maxBtn = pane.querySelector('[data-ws-max]');
+      if (maxBtn) maxBtn.setAttribute('aria-pressed', String(maximized === id));
+      if (animate) settle(pane);
+    });
+    if (moveBar) moveBar.hidden = !movingId;
+    if (movingId && moveLabel) {
+      moveLabel.textContent = `正在移动 ${names[movingId]} · 目标位置：${candidateSlot}（方向键切换，Enter 确认，Esc 取消）`;
+    }
+  };
+  const startMove = (id) => {
+    if (maximized) return;
+    movingId = id;
+    const list = slotList();
+    candidateSlot = list[(list.indexOf(slots[id]) + 1) % list.length];
+    render(false);
+    statusEl.textContent = `已进入移动模式：${names[id]}，目标位置 ${candidateSlot}。`;
+  };
+  const commitMove = () => {
+    if (!movingId || !candidateSlot) return;
+    const moved = movingId;
+    swapSlots(moved, candidateSlot);
+    movingId = null;
+    candidateSlot = null;
+    render(true);
+    root.querySelector(`[data-ws-head="${moved}"]`)?.focus();
+    statusEl.textContent = `已将 ${names[moved]} 停靠至 ${slots[moved]} 区域。`;
+  };
+  const cancelMove = () => {
+    if (!movingId) return;
+    const prev = movingId;
+    movingId = null;
+    candidateSlot = null;
+    render(false);
+    root.querySelector(`[data-ws-move="${prev}"]`)?.focus();
+    statusEl.textContent = '已取消移动，布局保持不变。';
+  };
+  const applyPreset = (nextPreset) => {
+    preset = nextPreset;
+    maximized = null;
+    movingId = null;
+    slots = preset === 'focus'
+      ? { editor: 'main', files: 'right', terminal: 'bottom' }
+      : { files: 'left', editor: 'main', terminal: 'bottom' };
+    render(true);
+    statusEl.textContent = preset === 'focus'
+      ? '已切换为双栏专注布局（编辑器在 main，文件树在 right）。'
+      : '已切换为默认工作区布局（文件树在 left，编辑器在 main，终端在 bottom）。';
+  };
+
+  presets.forEach((btn) => btn.addEventListener('click', () => applyPreset(btn.dataset.wsPreset), opts));
+  resetBtn?.addEventListener('click', () => {
+    applyPreset('default');
+    statusEl.textContent = '已重置为默认工作区布局。';
+  }, opts);
+  confirmMoveBtn?.addEventListener('click', commitMove, opts);
+  cancelMoveBtn?.addEventListener('click', cancelMove, opts);
+
+  panes.forEach((pane) => {
+    const id = pane.dataset.wsPane;
+    const head = pane.querySelector('[data-ws-head]');
+    const moveBtn = pane.querySelector('[data-ws-move]');
+    const maxBtn = pane.querySelector('[data-ws-max]');
+
+    moveBtn?.addEventListener('click', () => {
+      if (movingId === id) cancelMove();
+      else startMove(id);
+    }, opts);
+    maxBtn?.addEventListener('click', () => {
+      movingId = null;
+      maximized = maximized === id ? null : id;
+      render(true);
+      statusEl.textContent = maximized ? `已最大化面板：${names[id]}。` : '已恢复工作区多面板布局。';
+    }, opts);
+    head?.addEventListener('keydown', (event) => {
+      if (event.altKey && event.key.toLowerCase() === 'm') {
+        event.preventDefault();
+        startMove(id);
+        return;
+      }
+      if (event.ctrlKey && event.key === 'Tab') {
+        event.preventDefault();
+        const heads = all(root, '[data-ws-head]').filter((el) => !el.closest('[hidden]'));
+        const cur = heads.indexOf(head);
+        const step = event.shiftKey ? -1 : 1;
+        heads[(cur + step + heads.length) % heads.length]?.focus();
+        return;
+      }
+      if (movingId) {
+        const list = slotList();
+        const idx = list.indexOf(candidateSlot);
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          candidateSlot = list[(idx + 1) % list.length];
+          render(false);
+          statusEl.textContent = `目标停靠位置：${candidateSlot}`;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          candidateSlot = list[(idx - 1 + list.length) % list.length];
+          render(false);
+          statusEl.textContent = `目标停靠位置：${candidateSlot}`;
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          commitMove();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          cancelMove();
+        }
+      }
+    }, opts);
+
+    pane.addEventListener('dragstart', () => { draggedId = id; }, opts);
+    pane.addEventListener('dragover', (event) => {
+      if (!draggedId || draggedId === id) return;
+      event.preventDefault();
+      pane.dataset.dropActive = 'true';
+    }, opts);
+    pane.addEventListener('dragleave', () => { pane.dataset.dropActive = 'false'; }, opts);
+    pane.addEventListener('drop', (event) => {
+      event.preventDefault();
+      pane.dataset.dropActive = 'false';
+      if (!draggedId || draggedId === id) return;
+      const moved = draggedId;
+      swapSlots(moved, slots[id]);
+      draggedId = null;
+      render(true);
+      statusEl.textContent = `已将 ${names[moved]} 停靠至 ${slots[moved]} 区域。`;
+    }, opts);
+    pane.addEventListener('dragend', () => {
+      draggedId = null;
+      panes.forEach((item) => { item.dataset.dropActive = 'false'; });
+    }, opts);
+  });
+
+  root.addEventListener('keydown', (event) => {
+    if (!movingId) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelMove();
+    } else if (event.target.closest('[data-ws-move]')) {
+      const list = slotList();
+      const idx = list.indexOf(candidateSlot);
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        candidateSlot = list[(idx + 1) % list.length];
+        render(false);
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        candidateSlot = list[(idx - 1 + list.length) % list.length];
+        render(false);
+      }
+    }
+  }, opts);
+
+  render(false);
+  return () => { abort.abort(); disposeMotion(root); };
 }

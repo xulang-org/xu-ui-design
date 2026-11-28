@@ -4,7 +4,7 @@
 
 UI standards for the XU ecosystem: **design documentation, semantic tokens, SVG icons and an interactive reference showcase**.
 
-Current development version: `0.1.1-dev.4`. Stable baseline: `0.1.0`. Web components have explicit behavior contracts. The native adapter targets the Editor in XU SDK 0.10.11; other native widgets require separate verification.
+Current development version: `0.1.1-dev.5`. Stable baseline: `0.1.0`. Web components have explicit behavior contracts. The native adapter (`xu/xuui_tokens/mod.xu`) provides full `Styles`, `Editor`, `Chart`, `Frame` and `Phone` token bindings aligned with XU SDK 0.14.3; other native widgets require separate verification.
 
 ## Run the showcase
 
@@ -63,8 +63,8 @@ The generated `dist/` directory is a standalone static showcase with:
 - `standards/*.md` and `components/*.md`: both language editions.
 - `assets/motion.css` and `assets/motion.js`: cancellable receipts, settling and status feedback.
 - `assets/interactions.js`: removable menu, tab, table, tree and splitter controllers; `assets/en/interactions.js` has English feedback.
-- `xu/xuui_tokens/mod.xu`: SDK 0.10.11 Editor styles and semantic colors.
-- `downloads/xu-ui-resources-0.1.1-dev.4.tar.gz`, `SHA256SUMS` and `manifest.json`: versioned resources and source/checksum metadata.
+- `xu/xuui_tokens/mod.xu`: SDK 0.14.3 unified `Styles` (`button`, `checkbox`, `input`, `text_area`, `progress`, `scroll`), `Editor`, `Chart` and `Phone` tokens.
+- `downloads/xu-ui-resources-0.1.1-dev.5.tar.gz`, `SHA256SUMS` and `manifest.json`: versioned resources and source/checksum metadata.
 
 Read [migration and adoption guidance](MIGRATIONS.md) and the [changelog](CHANGELOG.md). The [Writing Desk adapter](https://github.com/xulang-org/examples/pull/21) is integrated into the examples repository's `dev`, with a pinned source revision and SDK version.
 

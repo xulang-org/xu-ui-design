@@ -13,7 +13,7 @@ WCAG 2.2 AA is the design target, and 44 × 44 px is the project standard for st
 
 ## Visual
 
-Body text contrast is at least 4.5:1, large text at least 3:1, and essential non-text boundaries at least 3:1. Status must not be expressed by color alone. At 200% zoom and a 320 px viewport, no primary content may be lost. Focus outlines must not be clipped by sticky areas or overflow.
+Body text contrast is at least 4.5:1, large text at least 3:1, and essential non-text boundaries at least 3:1. Focus indicators use a 2 px flush cinnabar outline (`--xu-focus`, switching to `--xu-on-brand` on solid brand controls and `--xu-danger` on invalid controls) so boundaries stay sharp without clipping. Status must not be expressed by color alone. At 200% zoom and a 320 px viewport, no primary content may be lost. Focus outlines must not be clipped by sticky areas or overflow.
 
 ## Motion
 

@@ -1,5 +1,5 @@
 /* XU motion: a short press, a precise stamp, then a stable resting position. */
-.xu-button, .xu-icon-button { transition: transform var(--xu-duration-fast) var(--xu-ease-out); }
+.xu-button, .xu-icon-button { transition: background-color var(--xu-duration-fast) var(--xu-ease-out), border-color var(--xu-duration-fast) var(--xu-ease-out), color var(--xu-duration-fast) var(--xu-ease-out), transform var(--xu-duration-fast) var(--xu-ease-out); }
 .xu-button:active:not(:disabled), .xu-icon-button:active:not(:disabled) { transform: translateY(1px); }
 .xu-button[data-receipt] { position: relative; }
 .xu-action-label { display: inline-flex; align-items: center; justify-content: center; gap: var(--xu-space-2); }
@@ -52,7 +52,9 @@ dialog[open]::backdrop { animation: xu-fade var(--xu-duration-enter) var(--xu-ea
 .motion-case { min-width: 0; padding-top: var(--xu-space-6); border-top: 1px solid var(--xu-border); }
 .motion-case h2 { font-size: var(--xu-text-lg); }
 .motion-case > p { color: var(--xu-muted); font-size: var(--xu-text-sm); min-height: 3.3em; }
-.motion-case details { border-top: 1px solid var(--xu-border); border-bottom: 1px solid var(--xu-border); padding-block: var(--xu-space-3); margin-bottom: var(--xu-space-6); }
+.motion-case details { margin: 0; border-top: 1px solid var(--xu-border); border-bottom: 1px solid var(--xu-border); padding-block: var(--xu-space-2); }
+.motion-case details + details { border-top: 0; }
+.motion-case details:last-of-type { margin-bottom: var(--xu-space-6); }
 .motion-case details > div { padding-top: var(--xu-space-3); }
 .motion-case details p { font-size: var(--xu-text-sm); color: var(--xu-muted); }
 .motion-timings { display: flex; flex-wrap: wrap; gap: var(--xu-space-6); padding-block: var(--xu-space-6); margin-top: var(--xu-space-8); border-top: 1px solid var(--xu-border); font-size: var(--xu-text-sm); color: var(--xu-muted); }

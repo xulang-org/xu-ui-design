@@ -334,8 +334,102 @@ test('dialog isolates modal interaction, confirms and restores focus on escape',
   await expect(status).toContainText('已取消操作');
 });
 
+test('table supports row selection, indeterminate header and inline cell edit',async({page})=>{
+  await visit(page,'table');
+  const selectAll=page.locator('[data-table-select-all]');
+  await selectAll.check();
+  await expect(page.locator('[data-table-batch]')).toBeVisible();
+  await expect(page.locator('[data-table-selected-count]')).toHaveText('已选择 4 项');
+  await page.locator('[data-row-select]').first().uncheck();
+  expect(await selectAll.evaluate(el=>el.indeterminate)).toBe(true);
+  await page.locator('[data-table-clear-selection]').click();
+  await expect(page.locator('[data-table-batch]')).toBeHidden();
+
+  const firstEdit=page.locator('[data-edit-row]').first();
+  await firstEdit.click();
+  const cellInput=page.locator('[data-cell-input]').first();
+  await cellInput.fill('alpha-updated');
+  await cellInput.press('Enter');
+  await expect(page.locator('[data-edit-row]').first()).toHaveText('alpha-updated');
+  await expect(page.locator('[data-table-feedback]')).toContainText('alpha-updated');
+  await page.locator('[data-edit-row]').first().press('F2');
+  await page.locator('[data-cell-input]').first().fill('discard-me');
+  await page.locator('[data-cell-input]').first().press('Escape');
+  await expect(page.locator('[data-edit-row]').first()).toHaveText('alpha-updated');
+});
+
+test('richtext formats content, switches readonly/disabled modes and handles shortcuts',async({page})=>{
+  await visit(page,'richtext');
+  const editor=page.locator('[data-rt-editor]');
+  const status=page.locator('[data-rt-status]');
+  await page.locator('[data-rt-cmd="bold"]').click();
+  await expect(status).toContainText('加粗');
+  await editor.focus();
+  await page.keyboard.press('ControlOrMeta+i');
+  await expect(status).toContainText('斜体');
+
+  await page.locator('[data-rt-mode="readonly"]').click();
+  await expect(editor).toHaveAttribute('aria-readonly','true');
+  await expect(page.locator('[data-rt-cmd="bold"]')).toBeDisabled();
+
+  await page.locator('[data-rt-mode="disabled"]').click();
+  await expect(editor).toHaveAttribute('aria-disabled','true');
+  await expect(editor).toHaveAttribute('tabindex','-1');
+
+  await page.locator('[data-rt-mode="edit"]').click();
+  await expect(editor).toHaveAttribute('contenteditable','true');
+  await expect(page.locator('[data-rt-cmd="bold"]')).toBeEnabled();
+});
+
+test('workspace switches presets, supports Alt+M keyboard docking and maximize/restore',async({page})=>{
+  await visit(page,'workspace');
+  const grid=page.locator('[data-ws-grid]');
+  await page.locator('[data-ws-preset="focus"]').click();
+  await expect(grid).toHaveAttribute('data-preset','focus');
+  await expect(page.locator('[data-ws-pane="files"]')).toHaveAttribute('data-slot','right');
+
+  await page.locator('[data-ws-reset]').click();
+  await expect(grid).toHaveAttribute('data-preset','default');
+  await expect(page.locator('[data-ws-pane="files"]')).toHaveAttribute('data-slot','left');
+
+  const filesHead=page.locator('[data-ws-head="files"]');
+  await filesHead.focus();
+  await filesHead.press('Alt+m');
+  await expect(page.locator('[data-ws-move-bar]')).toBeVisible();
+  await filesHead.press('Escape');
+  await expect(page.locator('[data-ws-move-bar]')).toBeHidden();
+
+  await filesHead.focus();
+  await filesHead.press('Alt+m');
+  await filesHead.press('Enter');
+  await expect(page.locator('[data-ws-pane="files"]')).toHaveAttribute('data-slot','main');
+  await expect(filesHead).toBeFocused();
+
+  await page.locator('[data-ws-max="editor"]').click();
+  await expect(grid).toHaveAttribute('data-maximized','true');
+  await expect(page.locator('[data-ws-pane="files"]')).toBeHidden();
+  await page.locator('[data-ws-max="editor"]').click();
+  await expect(grid).toHaveAttribute('data-maximized','false');
+  await expect(page.locator('[data-ws-pane="files"]')).toBeVisible();
+});
+
+test('markdown renders bold/nested lists cleanly and code blocks copy in place',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedCode=text;}}}));
+  await page.goto('/#/standards/14-phone');
+  await expect(page.locator('article h1')).toBeVisible();
+  expect(await page.locator('article').innerText()).not.toContain('**');
+  expect(await page.locator('article ul ul li').count()).toBeGreaterThan(0);
+
+  await page.goto('/#/standards/13-drawing');
+  const copyBtn=page.locator('[data-copy-code]').first();
+  await expect(copyBtn).toBeVisible();
+  await copyBtn.click();
+  await expect(copyBtn).toHaveAttribute('data-receipt','success');
+  expect(await page.evaluate(()=>window.copiedCode)).toContain('#ui/draw');
+});
+
 for(const theme of ['dark','light']) {
-  for(const id of ['menu','tabs','table','tree','splitter','input','button','switch','radio','slider','feedback','progress','badge','dialog','chart','phone']) {
+  for(const id of ['menu','tabs','table','tree','splitter','workspace','input','richtext','button','switch','radio','slider','feedback','progress','badge','dialog','chart','phone']) {
     test(`axe and narrow reflow: ${id} / ${theme}`,async({page})=>{
       await page.addInitScript(value=>localStorage.setItem('xu-ui-theme',value),theme);
       await page.setViewportSize({width:320,height:800});await visit(page,id);

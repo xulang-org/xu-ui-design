@@ -82,8 +82,10 @@ await import('./build.mjs');
 const html = await read('dist/index.html');
 for (const [,path] of html.matchAll(/(?:src|href)="\.\/([^"#]+)"/g)) await access(new URL(`dist/${path}`, root));
 assert.ok(!html.includes('{{VERSION}}'));
-const app = await read('src/app.js');
-for (const [,name] of app.matchAll(/icon\('([a-z-]+)'/g)) assert.ok(names.has(name), `Unknown icon reference: ${name}`);
+for (const file of ['src/app.js','src/component-pages.js','src/motion-page.js']) {
+  const source = await read(file);
+  for (const [,name] of source.matchAll(/icon\('([a-z-]+)'/g)) assert.ok(names.has(name), `Unknown icon reference in ${file}: ${name}`);
+}
 for (const file of ['src/components.css','src/site.css','src/component-lab.css','src/motion.css']) {
   const source = await read(file);
   for (const [,name] of source.matchAll(/var\(--xu-([a-z0-9-]+)/g)) assert.ok(name in tokens.base || name in tokens.themes.dark, `Unknown token: ${name}`);
@@ -117,9 +119,11 @@ for (const locale of ['en','zh-CN']) {
     if (locale === 'en') assert.ok(!/[\u3400-\u9fff]/u.test(item.html),`Untranslated content: ${item.id}`);
   }
 }
+const componentPages = await read('src/component-pages.js');
 for (const item of contracts) {
   assert.match(item.id,/^[a-z][a-z-]+$/);
   assert.ok(docs.some(doc=>doc.id===item.standard));
+  assert.ok(new RegExp(`\\b${item.id}\\s*:`).test(componentPages), `Missing interactive demo in component-pages.js: ${item.id}`);
   for (const [locale,suffix,sections] of [['en','',['Structure','State matrix','Keyboard behavior','Native mapping','Acceptance']],['zh-CN','.zh-CN',['结构','状态矩阵','键盘行为','原生映射','验收']]]) {
     for (const key of ['title','group','summary','native']) assert.ok(item[key][locale],`${item.id}: missing ${locale} ${key}`);
     const source=await read(`components/${item.id}${suffix}.md`);
@@ -133,7 +137,7 @@ const archiveBytes=await readFile(archive);
 assert.equal(await read('dist/downloads/SHA256SUMS'),`${createHash('sha256').update(archiveBytes).digest('hex')}  ${archiveName}\n`);
 const manifest=await json('dist/downloads/manifest.json');
 assert.equal(manifest.version,pkg.version);
-for(const path of ['tokens/tokens.json','icons/play.svg','xu/xuui_tokens/mod.xu','LICENSE','MIGRATIONS.md','MIGRATIONS.zh-CN.md','standards/05-icons.md','standards/05-icons.zh-CN.md','standards/13-drawing.md','standards/13-drawing.zh-CN.md','standards/14-phone.md','standards/14-phone.zh-CN.md','components/button.md','components/button.zh-CN.md','components/switch.md','components/switch.zh-CN.md','components/radio.md','components/radio.zh-CN.md','components/slider.md','components/slider.zh-CN.md','components/progress.md','components/progress.zh-CN.md','components/badge.md','components/badge.zh-CN.md','components/dialog.md','components/dialog.zh-CN.md','components/chart.md','components/chart.zh-CN.md','components/phone.md','components/phone.zh-CN.md','assets/en/interactions.js']) {
+for(const path of ['tokens/tokens.json','icons/play.svg','xu/xuui_tokens/mod.xu','LICENSE','MIGRATIONS.md','MIGRATIONS.zh-CN.md','standards/05-icons.md','standards/05-icons.zh-CN.md','standards/13-drawing.md','standards/13-drawing.zh-CN.md','standards/14-phone.md','standards/14-phone.zh-CN.md','components/button.md','components/button.zh-CN.md','components/switch.md','components/switch.zh-CN.md','components/radio.md','components/radio.zh-CN.md','components/slider.md','components/slider.zh-CN.md','components/progress.md','components/progress.zh-CN.md','components/badge.md','components/badge.zh-CN.md','components/dialog.md','components/dialog.zh-CN.md','components/chart.md','components/chart.zh-CN.md','components/phone.md','components/phone.zh-CN.md','components/richtext.md','components/richtext.zh-CN.md','components/workspace.md','components/workspace.zh-CN.md','assets/en/interactions.js']) {
   const result=spawnSync('tar',['-xOf',fileURLToPath(archive),path]);
   assert.equal(result.status,0,result.stderr?.toString());
   assert.equal(createHash('sha256').update(result.stdout).digest('hex'),manifest.files[path],`Archive content mismatch: ${path}`);

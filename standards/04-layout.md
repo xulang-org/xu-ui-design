@@ -32,7 +32,7 @@ sm = 32 px, md = 40 px, lg = 48 px. The default md is for desktop. Standalone ic
 
 ## Radius, layers and scrims
 
-radius-sm = 4 px is for small tags, radius-md = 8 px for controls, and radius-lg = 12 px for panels. Overlays prefer borders and scrims to establish hierarchy. z-sticky, z-menu and z-toast handle regular layering. The native dialog uses the browser top layer. Do not substitute an ever-increasing z-index for focus isolation.
+radius-sm = 4 px is for small tags, radius-md = 8 px for controls, radius-lg = 12 px for panels, and radius-xl = 16 px for phone shells and bottom sheets. Elevation depth uses `--xu-shadow-sm`, `--xu-shadow-md` and `--xu-shadow-lg` together with borders and scrims to establish hierarchy. z-sticky, z-menu and z-toast handle regular layering. The native dialog uses the browser top layer. Do not substitute an ever-increasing z-index for focus isolation.
 
 ## Component composition and typography matrix
 

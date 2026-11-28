@@ -2,6 +2,10 @@
 
 [English](MIGRATIONS.md) · [简体中文](MIGRATIONS.zh-CN.md)
 
+## 0.1.1-dev.4 → 0.1.1-dev.5
+
+请同步更新 `tokens.css`、`components.css`、`interactions.js` 与 `xu/xuui_tokens/mod.xu`。`--xu-focus` 现与主题朱砂色统一（暗色 `#ff5274`／亮色 `#be123c`），采用 2 px 贴边轮廓（`outline-offset: -2px`）。新增 `radius-xl`、`shadow-sm`、`shadow-md`、`shadow-lg`、`shadow-color` 与 `surface-tint` Token。`interactions.js` 新增导出 `mountRichText` 与 `mountWorkspace`。`xu/xuui_tokens/mod.xu` 为 XU SDK 0.14.3+ 新增 `styles(dark)`、`dark_styles()`、`light_styles()` 与 `shadow_color(dark)`，并保留 `editor_styles(dark)` 与 `chart_appearance(dark)`（返回 `chart.ChartAppearance`）。
+
 ## 0.1.1-dev.3 → 0.1.1-dev.4
 
 新增 assets/motion.js 与 assets/motion.css。Token 样式与行为模块须一起更新：interactions.js 现在会导入同目录 motion.js，assets/en/ 下英文版也一样。原有 mount 函数名称与 DOM 契约保持。新增 duration-enter 和 motion-distance，既有时长不变，不引入外部运行包。

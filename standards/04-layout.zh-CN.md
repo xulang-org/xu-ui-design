@@ -32,7 +32,7 @@ sm = 32 px、md = 40 px、lg = 48 px。默认 md 用于桌面；独立图标按�
 
 ## 圆角、层与遮罩
 
-radius-sm = 4 px 用于小标签，radius-md = 8 px 用于控件，radius-lg = 12 px 用于面板。浮层优先使用边界和遮罩建立层次。z-sticky、z-menu、z-toast 负责普通层级；原生 dialog 使用浏览器顶层，不能以无限增大 z-index 代替焦点隔离。
+radius-sm = 4 px 用于小标签，radius-md = 8 px 用于控件，radius-lg = 12 px 用于面板，radius-xl = 16 px 用于移动端外壳与底部抽屉。层级深浅通过 `--xu-shadow-sm`、`--xu-shadow-md` 与 `--xu-shadow-lg` 配合边界和遮罩建立。z-sticky、z-menu、z-toast 负责普通层级；原生 dialog 使用浏览器顶层，不能以无限增大 z-index 代替焦点隔离。
 
 ## 组件组合与排版矩阵
 

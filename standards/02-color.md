@@ -15,13 +15,17 @@ Colors describe semantics, not component positions. Product code uses semantic v
 | --xu-on-brand | Text on brand color | Must be paired with brand |
 | --xu-control-border | Interactive boundaries | Inputs and unselected controls |
 | --xu-border | Decorative dividers | Not the sole means of identifying a control |
-| --xu-focus | Keyboard focus | 2 px outline, 3 px offset |
+| --xu-focus | Keyboard focus | 2 px flush outline on control boundary (-2 px offset) |
+| --xu-shadow-color | Elevation shadow tint | Paired with shadow-sm, shadow-md and shadow-lg |
+| --xu-surface-tint | Translucent header surface | Sticky topbar backdrop with subtle blur |
 
 ## Two themes
 
 The default is dark Obsidian, and users may switch to light Xuan Paper. The theme setting is stored in the local browser; when storage is unavailable, the interface keeps working normally. The root element uses data-theme="dark" or data-theme="light". The exported tokens.css defaults to dark.
 
 The primary cinnabar color is #be123c in light and #ff5274 in dark, to improve readability of small action areas. #ff5274 is an optically corrected UI color and does not replace the original color of the brand mark. Primary buttons in dark use dark text. Do not force white text in both themes.
+
+Keyboard focus aligns with the theme's cinnabar accent (`--xu-focus`: `#ff5274` in dark, `#be123c` in light) using a crisp 2 px flush outline on the control boundary (`outline-offset: -2px`) so focus rings are never clipped by sticky or scroll containers. Solid brand controls use `--xu-on-brand` for their focus ring, and invalid controls use `--xu-danger`.
 
 ## Status pairs
 
