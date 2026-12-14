@@ -2,15 +2,25 @@ const supported = ['zh-CN','en'];
 const requested = new URL(location.href).searchParams.get('lang');
 let saved;
 try { saved = localStorage.getItem('xu-ui-language'); } catch { /* URL and browser language still work. */ }
-const locale = supported.includes(requested) ? requested : supported.includes(saved) ? saved : navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
+let cookieLocale;
+try {
+  const m = (document.cookie || '').match(/(?:^|;\s*)xu-lang=(en|zh|zh-tw)(?:;|$)/);
+  if (m) cookieLocale = m[1].startsWith('zh') ? 'zh-CN' : 'en';
+} catch { /* Cookie optional. */ }
+const locale = supported.includes(requested) ? requested : supported.includes(saved) ? saved : cookieLocale || (navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en');
 document.documentElement.lang = locale;
 try { localStorage.setItem('xu-ui-language',locale); } catch { /* No persistence required. */ }
+const domainAttr = (location.hostname === 'xulang.org' || location.hostname.endsWith('.xulang.org')) ? '; Domain=.xulang.org; Secure' : '';
+const writeLangCookie = (loc) => {
+  try { document.cookie = `xu-lang=${loc === 'zh-CN' ? 'zh' : 'en'}; Path=/; Max-Age=31536000; SameSite=Lax${domainAttr}`; } catch {}
+};
 const toggle = document.querySelector('#language-toggle');
 const next = locale === 'en' ? 'zh-CN' : 'en';
 toggle.textContent = next === 'en' ? 'English' : '\u4e2d\u6587';
 toggle.lang = next;
 toggle.setAttribute('aria-label',next === 'en' ? 'Switch to English' : '\u5207\u6362\u81f3\u4e2d\u6587');
 toggle.addEventListener('click',() => {
+  writeLangCookie(next);
   const url = new URL(location.href);
   url.searchParams.set('lang',next);
   url.searchParams.set('theme',document.documentElement.dataset.theme);

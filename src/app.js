@@ -24,6 +24,18 @@ $('.skip-link').addEventListener('click',event => {
 });
 $('.wordmark').setAttribute('aria-label','XUUI 设计系统首页');
 $('.wordmark-note').textContent = '设计标准与资源';
+$('#eco-toggle').textContent = 'Xu 生态 ▾';
+$('#eco-toggle').setAttribute('aria-label','Xu 生态站点导航');
+const ecoSites = [
+  ['XU 语言主站', 'xulang.org', 'https://xulang.org/'],
+  ['XUOS 操作系统', 'os.xulang.org', 'https://os.xulang.org/'],
+  ['xum 媒体引擎', 'xum.xulang.org', 'https://xum.xulang.org/'],
+  ['Nexus 游戏引擎', 'nexus.xulang.org', 'https://nexus.xulang.org/'],
+  ['Horizon 浏览器', 'horizon.xulang.org', 'https://horizon.xulang.org/'],
+  ['XUN 配置规范', 'xun.xulang.org', 'https://xun.xulang.org/'],
+  ['全生态总览', 'xulang.org/ecosystem', 'https://xulang.org/ecosystem/'],
+];
+$('#eco-menu').innerHTML = ecoSites.map(([label, host, href]) => `<a class="eco-link" href="${href}"><strong>${label}</strong><span>${host}</span></a>`).join('');
 $('#sidebar').setAttribute('aria-label','设计系统导航');
 $('#menu-toggle').setAttribute('aria-label','展开导航');
 $('a[href="https://github.com/xulang-org/xu-ui-design"]').setAttribute('aria-label','查看 GitHub 仓库');
@@ -70,6 +82,10 @@ function setTheme(theme) {
   const url = new URL(location.href);
   if (url.searchParams.has('theme')) { url.searchParams.set('theme',theme); history.replaceState(null,'',url); }
   try { localStorage.setItem('xu-ui-theme', theme); } catch { /* Theme still works without persistence. */ }
+  try {
+    const dom = (location.hostname === 'xulang.org' || location.hostname.endsWith('.xulang.org')) ? '; Domain=.xulang.org; Secure' : '';
+    document.cookie = `xu-theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${dom}`;
+  } catch {}
   updateThemeButton();
   if (activeRoute === 'foundations') { render(); $('#theme-toggle').focus(); }
 }
@@ -92,7 +108,7 @@ function navigation() {
       <summary>规范目录 <span>${data.docs.length}</span></summary>
       ${data.docs.map((doc, i) => `<a class="nav-link sub-link" href="#/standards/${doc.id}" ${current(`standards/${doc.id}`)}><span class="nav-number">${String(i + 1).padStart(2, '0')}</span>${doc.title}</a>`).join('')}
     </details>
-  </nav><div class="sidebar-footer"><span class="sidebar-status">浏览器参考实现</span><p>规范与效果，同一份来源。</p><a href="./tokens/tokens.json" download>${icon('download')} 下载设计 Token</a></div>`;
+  </nav><div class="sidebar-footer"><span class="sidebar-status">浏览器参考实现</span><p>规范与效果，同一份来源。</p><a href="./tokens/tokens.json" download>${icon('download')} 下载设计 Token</a><a href="https://xulang.org/">${icon('arrow-right')} 返回 xulang.org</a></div>`;
 }
 
 const breadcrumbs = (trail) => {
@@ -466,7 +482,28 @@ $('#menu-toggle').addEventListener('click', () => {
   $('#menu-toggle').setAttribute('aria-expanded', String(open));
   $('#menu-toggle').setAttribute('aria-label', open ? '收起导航' : '展开导航');
 });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && $('#sidebar').classList.contains('open') && !dialog.open) closeMenu(true); });
+$('#eco-toggle').addEventListener('click', (event) => {
+  event.stopPropagation();
+  const menu = $('#eco-menu');
+  const open = menu.hidden;
+  menu.hidden = !open;
+  $('#eco-toggle').setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', (event) => {
+  const menu = $('#eco-menu');
+  if (!menu.hidden && !menu.contains(event.target) && event.target !== $('#eco-toggle')) {
+    menu.hidden = true;
+    $('#eco-toggle').setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !$('#eco-menu').hidden) {
+    $('#eco-menu').hidden = true;
+    $('#eco-toggle').setAttribute('aria-expanded', 'false');
+    $('#eco-toggle').focus();
+  }
+  if (event.key === 'Escape' && $('#sidebar').classList.contains('open') && !dialog.open) closeMenu(true);
+});
 document.addEventListener('click', (event) => {
   const target = event.target.closest('button, a');
   if (!target) return;
