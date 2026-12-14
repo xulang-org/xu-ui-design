@@ -38,8 +38,11 @@
         const m = (document.cookie || '').match(/(?:^|;\s*)xu-theme=(light|dark)(?:;|$)/);
         if (m) cookieTheme = m[1];
       } catch {}
-      const theme = ['light','dark'].includes(requested) ? requested : ['light','dark'].includes(saved) ? saved : cookieTheme;
-      if (['light','dark'].includes(theme)) document.documentElement.dataset.theme = theme;
+      const theme = ['light','dark'].includes(requested) ? requested : ['light','dark'].includes(cookieTheme) ? cookieTheme : saved;
+      if (['light','dark'].includes(theme)) {
+        document.documentElement.dataset.theme = theme;
+        if (theme === cookieTheme) { try { localStorage.setItem('xu-ui-theme', theme); } catch {} }
+      }
     }
   </script>
   <script type="module" src="./assets/boot.js"></script>

@@ -4,16 +4,20 @@ let saved;
 try { saved = localStorage.getItem('xu-ui-language'); } catch { /* URL and browser language still work. */ }
 let cookieLocale;
 try {
-  const m = (document.cookie || '').match(/(?:^|;\s*)xu-lang=(en|zh|zh-tw)(?:;|$)/);
-  if (m) cookieLocale = m[1].startsWith('zh') ? 'zh-CN' : 'en';
+  const m = (document.cookie || '').match(/(?:^|;\s*)xu-lang=([a-z-]+)(?:;|$)/i);
+  if (m) cookieLocale = m[1].toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
 } catch { /* Cookie optional. */ }
-const locale = supported.includes(requested) ? requested : supported.includes(saved) ? saved : cookieLocale || (navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en');
+const locale = supported.includes(requested) ? requested : supported.includes(cookieLocale) ? cookieLocale : supported.includes(saved) ? saved : (navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en');
 document.documentElement.lang = locale;
 try { localStorage.setItem('xu-ui-language',locale); } catch { /* No persistence required. */ }
 const domainAttr = (location.hostname === 'xulang.org' || location.hostname.endsWith('.xulang.org')) ? '; Domain=.xulang.org; Secure' : '';
 const writeLangCookie = (loc) => {
-  try { document.cookie = `xu-lang=${loc === 'zh-CN' ? 'zh' : 'en'}; Path=/; Max-Age=31536000; SameSite=Lax${domainAttr}`; } catch {}
+  try {
+    if (domainAttr) document.cookie = 'xu-lang=; Max-Age=0; Path=/; SameSite=Lax';
+    document.cookie = `xu-lang=${loc === 'zh-CN' ? 'zh' : 'en'}; Path=/; Max-Age=31536000; SameSite=Lax${domainAttr}`;
+  } catch {}
 };
+if (supported.includes(requested)) writeLangCookie(requested);
 const toggle = document.querySelector('#language-toggle');
 const next = locale === 'en' ? 'zh-CN' : 'en';
 toggle.textContent = next === 'en' ? 'English' : '\u4e2d\u6587';

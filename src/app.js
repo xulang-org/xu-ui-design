@@ -26,14 +26,16 @@ $('.wordmark').setAttribute('aria-label','XUUI 设计系统首页');
 $('.wordmark-note').textContent = '设计标准与资源';
 $('#eco-toggle').textContent = 'Xu 生态 ▾';
 $('#eco-toggle').setAttribute('aria-label','Xu 生态站点导航');
+const isZhEco = document.documentElement.lang.toLowerCase().startsWith('zh');
+const ecoSuffix = isZhEco ? 'zh/' : '';
 const ecoSites = [
-  ['XU 语言主站', 'xulang.org', 'https://xulang.org/'],
-  ['XUOS 操作系统', 'os.xulang.org', 'https://os.xulang.org/'],
-  ['xum 媒体引擎', 'xum.xulang.org', 'https://xum.xulang.org/'],
-  ['Nexus 游戏引擎', 'nexus.xulang.org', 'https://nexus.xulang.org/'],
-  ['Horizon 浏览器', 'horizon.xulang.org', 'https://horizon.xulang.org/'],
-  ['XUN 配置规范', 'xun.xulang.org', 'https://xun.xulang.org/'],
-  ['全生态总览', 'xulang.org/ecosystem', 'https://xulang.org/ecosystem/'],
+  ['XU 语言主站', 'xulang.org', `https://xulang.org/${ecoSuffix}`],
+  ['XUOS 操作系统', 'os.xulang.org', `https://os.xulang.org/${ecoSuffix}`],
+  ['xum 媒体引擎', 'xum.xulang.org', `https://xum.xulang.org/${ecoSuffix}`],
+  ['Nexus 游戏引擎', 'nexus.xulang.org', `https://nexus.xulang.org/${ecoSuffix}`],
+  ['Horizon 浏览器', 'horizon.xulang.org', `https://horizon.xulang.org/${ecoSuffix}`],
+  ['XUN 配置规范', 'xun.xulang.org', `https://xun.xulang.org/${ecoSuffix}`],
+  ['全生态总览', 'xulang.org/ecosystem', `https://xulang.org/${ecoSuffix}ecosystem/`],
 ];
 $('#eco-menu').innerHTML = ecoSites.map(([label, host, href]) => `<a class="eco-link" href="${href}"><strong>${label}</strong><span>${host}</span></a>`).join('');
 $('#sidebar').setAttribute('aria-label','设计系统导航');
@@ -84,6 +86,7 @@ function setTheme(theme) {
   try { localStorage.setItem('xu-ui-theme', theme); } catch { /* Theme still works without persistence. */ }
   try {
     const dom = (location.hostname === 'xulang.org' || location.hostname.endsWith('.xulang.org')) ? '; Domain=.xulang.org; Secure' : '';
+    if (dom) document.cookie = 'xu-theme=; Max-Age=0; Path=/; SameSite=Lax';
     document.cookie = `xu-theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${dom}`;
   } catch {}
   updateThemeButton();
@@ -542,6 +545,16 @@ document.addEventListener('toggle',event=>{
   if (event.target.matches('details[open]')) settle(event.target.querySelector(':scope > div, :scope > pre, :scope > textarea'));
 },true);
 window.addEventListener('hashchange', () => { if (location.hash !== '#main') { closeMenu(); render(true); } });
+window.addEventListener('pageshow', () => {
+  try {
+    const m = (document.cookie || '').match(/(?:^|;\s*)xu-theme=(light|dark)(?:;|$)/);
+    if (m && m[1] !== document.documentElement.dataset.theme) {
+      localStorage.setItem('xu-ui-theme', m[1]);
+      document.documentElement.dataset.theme = m[1];
+      updateThemeButton();
+    }
+  } catch {}
+});
 
 try {
   const response = await fetch(`./assets/data.${document.documentElement.lang}.json`);
