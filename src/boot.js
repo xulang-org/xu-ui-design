@@ -1,5 +1,6 @@
 const supported = ['zh-CN','en'];
-const requested = new URL(location.href).searchParams.get('lang');
+const rawRequested = (new URL(location.href).searchParams.get('lang') || '').toLowerCase();
+const requested = rawRequested.startsWith('zh') ? 'zh-CN' : (rawRequested === 'en' ? 'en' : '');
 let saved;
 try { saved = localStorage.getItem('xu-ui-language'); } catch { /* URL and browser language still work. */ }
 let cookieLocale;

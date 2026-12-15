@@ -111,7 +111,7 @@ function navigation() {
       <summary>规范目录 <span>${data.docs.length}</span></summary>
       ${data.docs.map((doc, i) => `<a class="nav-link sub-link" href="#/standards/${doc.id}" ${current(`standards/${doc.id}`)}><span class="nav-number">${String(i + 1).padStart(2, '0')}</span>${doc.title}</a>`).join('')}
     </details>
-  </nav><div class="sidebar-footer"><span class="sidebar-status">浏览器参考实现</span><p>规范与效果，同一份来源。</p><a href="./tokens/tokens.json" download>${icon('download')} 下载设计 Token</a><a href="https://xulang.org/">${icon('arrow-right')} 返回 xulang.org</a></div>`;
+  </nav><div class="sidebar-footer"><span class="sidebar-status">浏览器参考实现</span><p>规范与效果，同一份来源。</p><a href="./tokens/tokens.json" download>${icon('download')} 下载设计 Token</a><a href="https://xulang.org/${ecoSuffix}">${icon('arrow-right')} 返回 xulang.org</a></div>`;
 }
 
 const breadcrumbs = (trail) => {
