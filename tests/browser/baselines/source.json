@@ -1,0 +1,215 @@
+{
+  "sourceRevision": "72ce2bb305c67603fc0dfa77e69c4257a72b9af7",
+  "generationRun": "local-docker: mcr.microsoft.com/playwright:v1.64.1-noble",
+  "container": "mcr.microsoft.com/playwright:v1.64.1-noble",
+  "browser": "Chromium (Playwright 1.64.1)",
+  "browserLocale": "zh-CN",
+  "contentLocales": [
+    "zh-CN",
+    "en"
+  ],
+  "reducedMotion": "reduce",
+  "viewports": {
+    "desktop": [
+      1440,
+      900
+    ],
+    "mobileControls": [
+      390,
+      900
+    ],
+    "mobileTabs": [
+      390,
+      844
+    ],
+    "motionMobile": [
+      390,
+      900
+    ]
+  },
+  "review": "36 explicitly reviewed Linux Chromium renders for 0.1.1-dev.5 unified with Obsidian/Paper palette tokens and ecosystem switcher topbar.",
+  "sha256": {
+    "button-proportions-desktop-dark-en.png": "7e695af66a2b0ea928844409d3fd7a230f9c8bf7d48651dc9297dc8b84670426",
+    "button-proportions-desktop-dark.png": "ea032f7fb8797875e62e323c882f8466e9701d8447d87b99bee9b39c06e3a808",
+    "button-proportions-desktop-light-en.png": "46b2fa1c07ef74fa52ba2603a79e29a890da99f4dc4d3a15ccf803b0a83dde9b",
+    "button-proportions-desktop-light.png": "667cca7aa533db439d668815a1669dc1b8e4123c4514de556cd8d4be5f7a99f9",
+    "button-proportions-mobile-dark-en.png": "5dcf3a03bbd075b88034c2176b53fda9a86c2f6cee5d948f6264706712cd5140",
+    "button-proportions-mobile-dark.png": "6236143e80236320f4dce7c68a3737bd967dc8f0934c7ef3bbc535abd031d5f1",
+    "button-proportions-mobile-light-en.png": "60592c44cb5925ae5a0653b1bd658ddd3ca41ee7c931f02e468fcbe0d4027fa9",
+    "button-proportions-mobile-light.png": "d2a0b2c11a3c49bcfc7f40b47eab57f87c21da83efe653059f1d2d73fe9c7c43",
+    "empty-state-desktop-dark-en.png": "7ea080516abe3625d3b600672bda18966a4a1a6a7adfc49bcc86cabc3f0bd023",
+    "empty-state-desktop-dark.png": "6f4c698ac7e1981329dcadccbec6df61114cc66a2152a9f1cef1f73e32aff05b",
+    "empty-state-desktop-light-en.png": "68fbdb9b2d4c94813f31235e756a384c5d17a8facdf7586e9734cc479e6346ab",
+    "empty-state-desktop-light.png": "a986537b813324137a96ddd78ca27d76e2b306e616d51e236ab43cb4f5626f71",
+    "empty-state-mobile-dark-en.png": "4accca736e049e5aeb9b50d01c3b5044ba12a7ee5949f86d0cd0480c4b8917c3",
+    "empty-state-mobile-dark.png": "4be9f67de56dd15b5e5de4c3ebfddeae486f5a433b56331aa6e142f38fde6ef0",
+    "empty-state-mobile-light-en.png": "0c6d83384c76964a1076d73b4e284bdef2bf638394b10f18246ec26afdcdf84c",
+    "empty-state-mobile-light.png": "d1cf0349455b3125016e7a703bb745b5e14e3eaec44e1446a28a321db09eab2e",
+    "icons-desktop-dark-en.png": "6d12454b5a3de3742427361656bda04230f02eef3df09f2c243597f65a0e6c8b",
+    "icons-desktop-dark.png": "b0173887ea3233fde67a6d91012913cd1e6ee0b104a515bc2a662c4005fa4bf2",
+    "icons-desktop-light-en.png": "40a357d7c3530d668a7a36d8901dc5db4d6cfe863787ef4e4829423535083db9",
+    "icons-desktop-light.png": "974ee44d5850d3b2804699bc2f6574b34651865e253f5ca3e2ed76a43499a247",
+    "motion-desktop-dark-en.png": "6cfc5b18565c58263b17e6738d39015fc45c96d6e9536694f2b9ae0ba9a13dac",
+    "motion-desktop-dark.png": "ea22cf68010508a2060f37019b501ee474dcae58ea8439bceb9da972c4479cf6",
+    "motion-desktop-light-en.png": "8dbf33c8d2dba02c93be616828a7c531eaff443d89a010060f9a65ce8601a787",
+    "motion-desktop-light.png": "4cf19db7c74a40c416cceb54361c518f83eb13832d6d9d860b7d39dda66068eb",
+    "motion-mobile-dark-en.png": "328806e80201182f5d5812a1b32815089342748a46a4700da8cae1b1eafa9cb0",
+    "motion-mobile-dark.png": "3753d6865dda7c1c2c7026b4cbb4f7953ab87e6f8c3be4ec17b9c42cf626b95a",
+    "motion-mobile-light-en.png": "f801c31303288599e704332fb5cda69b3f675553bbebe4c40bb14fec52d68f5f",
+    "motion-mobile-light.png": "04faa2a2d18d84b89e8294f829559496e212f7f2737d80ab5cde13532a371651",
+    "tabs-mobile-dark-en.png": "1094c0838ba68292ca804cb014c38b46678d60ab93f20fe7c0ae2a9604470f23",
+    "tabs-mobile-dark.png": "06740baa7bfbaefabac123b4b0fd6d02b1c439198faf7113641bc2e11930ef69",
+    "tabs-mobile-light-en.png": "6ad7bd287b45a3d9754efb51eddbdd09a1ddb4f8fcc8a62e90e08549a5f72b8d",
+    "tabs-mobile-light.png": "c3737db0d032f0d17d71530da88505d87da1aaca477cf0467c6fc31047c4e272",
+    "tree-focus-dark-en.png": "393bc975edc44b16bfe5edc06cb7de13240c91d4fc5ce9fce572552fc0e59fd0",
+    "tree-focus-dark.png": "393bc975edc44b16bfe5edc06cb7de13240c91d4fc5ce9fce572552fc0e59fd0",
+    "tree-focus-light-en.png": "4ba3564cca835423d242482bfab8e93b719778c07bfcd728dfd17347c459bcfa",
+    "tree-focus-light.png": "4ba3564cca835423d242482bfab8e93b719778c07bfcd728dfd17347c459bcfa"
+  },
+  "imageDimensions": {
+    "button-proportions-desktop-dark-en.png": [
+      821,
+      436
+    ],
+    "button-proportions-desktop-dark.png": [
+      821,
+      436
+    ],
+    "button-proportions-desktop-light-en.png": [
+      821,
+      436
+    ],
+    "button-proportions-desktop-light.png": [
+      821,
+      436
+    ],
+    "button-proportions-mobile-dark-en.png": [
+      343,
+      786
+    ],
+    "button-proportions-mobile-dark.png": [
+      343,
+      591
+    ],
+    "button-proportions-mobile-light-en.png": [
+      343,
+      786
+    ],
+    "button-proportions-mobile-light.png": [
+      343,
+      591
+    ],
+    "empty-state-desktop-dark-en.png": [
+      1101,
+      297
+    ],
+    "empty-state-desktop-dark.png": [
+      1101,
+      275
+    ],
+    "empty-state-desktop-light-en.png": [
+      1101,
+      297
+    ],
+    "empty-state-desktop-light.png": [
+      1101,
+      275
+    ],
+    "empty-state-mobile-dark-en.png": [
+      343,
+      302
+    ],
+    "empty-state-mobile-dark.png": [
+      343,
+      301
+    ],
+    "empty-state-mobile-light-en.png": [
+      343,
+      302
+    ],
+    "empty-state-mobile-light.png": [
+      343,
+      301
+    ],
+    "icons-desktop-dark-en.png": [
+      1440,
+      2646
+    ],
+    "icons-desktop-dark.png": [
+      1440,
+      2646
+    ],
+    "icons-desktop-light-en.png": [
+      1440,
+      2646
+    ],
+    "icons-desktop-light.png": [
+      1440,
+      2646
+    ],
+    "motion-desktop-dark-en.png": [
+      1440,
+      1316
+    ],
+    "motion-desktop-dark.png": [
+      1440,
+      1316
+    ],
+    "motion-desktop-light-en.png": [
+      1440,
+      1316
+    ],
+    "motion-desktop-light.png": [
+      1440,
+      1316
+    ],
+    "motion-mobile-dark-en.png": [
+      390,
+      2096
+    ],
+    "motion-mobile-dark.png": [
+      390,
+      1925
+    ],
+    "motion-mobile-light-en.png": [
+      390,
+      2096
+    ],
+    "motion-mobile-light.png": [
+      390,
+      1925
+    ],
+    "tabs-mobile-dark-en.png": [
+      390,
+      844
+    ],
+    "tabs-mobile-dark.png": [
+      390,
+      844
+    ],
+    "tabs-mobile-light-en.png": [
+      390,
+      844
+    ],
+    "tabs-mobile-light.png": [
+      390,
+      844
+    ],
+    "tree-focus-dark-en.png": [
+      755,
+      177
+    ],
+    "tree-focus-dark.png": [
+      755,
+      177
+    ],
+    "tree-focus-light-en.png": [
+      755,
+      177
+    ],
+    "tree-focus-light.png": [
+      755,
+      177
+    ]
+  }
+}
