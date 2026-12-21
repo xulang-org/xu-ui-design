@@ -83,7 +83,7 @@ Set `data-theme="light"` on the root to use the light theme; dark is the default
 
 ## Sources and validation
 
-Authoritative sources are `tokens/tokens.json`, `icons/catalog.json`, `standards/`, `components/` and `locales/en.json`. Do not edit generated files. Brand geometry comes from [the XU website source](https://github.com/xulang-org/xulang-org/tree/8d36bb410511f12429a12c8596d672e5e0b5a29f/brand), under [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (prohibits Anthropic/Claude use, viewing, reading, and inspection). General icons are original to this repository. The license does not grant XU brand endorsement.
+Authoritative sources are `tokens/tokens.json`, `icons/catalog.json`, `standards/`, `components/` and `locales/en.json`. Do not edit generated files. Brand geometry comes from [the XU website source](https://github.com/xulang-org/xulang-org/tree/8d36bb410511f12429a12c8596d672e5e0b5a29f/brand), under [Xu Commercial License 1.0](LICENSE) (free for personal, non-commercial, and evaluation use; commercial, production, and AI/ML training uses require a separate written commercial license — see [xulang.org](https://xulang.org)). General icons are original to this repository. The license does not grant XU brand endorsement.
 
 `npm run check` validates tokens, defined contrast combinations, safe SVG geometry, both language inventories and links, JavaScript syntax, token references, archives and the HTTP preview. CI runs Chromium, Firefox and WebKit behavior checks, dual-theme axe scans and fixed-environment Chromium visual comparisons. See [browser acceptance](tests/browser/README.md).
 
