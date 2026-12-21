@@ -92,3 +92,7 @@ Automated checks are not WCAG certification. Actual screen-reader speech accepta
 Pages deploys only after `main` passes build and browser acceptance. The intended address is `https://xulang-org.github.io/xu-ui-design/`; a successful deployment must be confirmed before treating it as a live entry point. Changes go through a PR to `dev` first, then an authorized release to `main`. Roll back by reverting source and redeploying, without rewriting shared history.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes.
+
+## References & Acknowledgments
+
+See [REFERENCES.md](REFERENCES.md) for the academic papers, technical specifications, and standards cited by this repository (audited and updated before every release).

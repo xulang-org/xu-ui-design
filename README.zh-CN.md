@@ -94,3 +94,7 @@ Pages 工作流仅在 `main` 构建和浏览器验收通过后部署。预定地
 读屏实际播报按用户决定暂缓，保持“未验收”状态。
 
 参与维护请阅读 [CONTRIBUTING.md](CONTRIBUTING.zh-CN.md)。
+
+## 参考文献与致谢
+
+本仓库涉及的学术论文、技术规范与开放标准完整致谢清单见 [REFERENCES.md](REFERENCES.md)（每次正式发布前强制核对并更新）。
