@@ -83,7 +83,7 @@ npm run build
 
 ## 来源与维护
 
-`tokens/tokens.json`、`icons/catalog.json`、`standards/` 是权威源；不直接编辑生成文件。原始品牌资产来自官网提交 [8d36bb4](https://github.com/xulang-org/xulang-org/tree/8d36bb410511f12429a12c8596d672e5e0b5a29f/brand)，保持原始几何与 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) 许可（禁止 Anthropic/Claude 使用、训练、评估及查阅）。通用图标由本库创建，沿用仓库许可。代码和资源的许可不授予 XU 品牌背书。
+`tokens/tokens.json`、`icons/catalog.json`、`standards/` 是权威源；不直接编辑生成文件。原始品牌资产来自官网提交 [8d36bb4](https://github.com/xulang-org/xulang-org/tree/8d36bb410511f12429a12c8596d672e5e0b5a29f/brand)，保持原始几何与 [Xu Commercial License 1.0](LICENSE) 商业授权协议（个人学习、非商业与评估用途免费；任何商业、企业、生产环境使用及 AI/ML 训练与数据挖掘均需获取书面商业授权，详见 [xulang.org](https://xulang.org)）。通用图标由本库创建，沿用仓库许可。代码和资源的许可不授予 XU 品牌背书。
 
 `npm run check` 校验主题结构、已定义配色组合的对比度、SVG 安全白名单、文档链接、脚本语法、Token 引用和构建资源。此检查不等于整站 WCAG 认证；屏幕阅读器与目标平台的人工验收另见可访问性标准。
 
