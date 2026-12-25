@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.1.1-dev.6
+
+- Separate foreground cinnabar accents (`--xu-brand`) from solid brand fills (`--xu-brand-solid`, `--xu-brand-solid-hover`, `--xu-brand-solid-pressed`, `--xu-on-brand-solid`), giving dark-theme primary buttons, checked switches, checkboxes and count badges deep cinnabar fills with white text (≥ 4.70:1 contrast) and syncing `xu/xuui_tokens/mod.xu` (verified on XU `0.20.6`).
+- Add zero-dependency single-pass syntax highlighter `src/syntax.js` following VI v2.6.0 §5.1–5.2 (`#ui/*` imports highlight `#` in cinnabar and module paths in sky blue without altering copied source text).
+- Align topbar and navigation with the ecosystem shell: add the 2 px top cinnabar accent bar, uppercase `XU Ecosystem` two-column grouped menu (with mobile drawer access) and `⌘K` / `/` quick search dialog.
+- Refine reading and layout craft: elevate prose contrast, cap `main` width at `1380px`, remove desktop outline collapse chevron, cardify Component Lab directory entries, remove duplicate component detail intros with sticky sidebars, fix right-edge optical alignment on preview switches/ghost links, and strengthen same-tone canvas swatch borders.
+- Sync Xu Commercial License 1.0 `robots.txt` crawler rules and upgrade the 1200×630 `og-card.png` social preview card.
+
 ## 0.1.1-dev.5
 
 - Unify keyboard focus across Web components and native `xuui_tokens` to flush 2 px Cinnabar boundaries (`--xu-focus`, with `--xu-on-brand` on solid brand controls and `--xu-danger` on invalid controls).

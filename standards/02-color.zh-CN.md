@@ -11,10 +11,14 @@
 | --xu-elevated | 次级层 | 控件底色与表头 |
 | --xu-text | 主文本 | 标题、正文、输入值 |
 | --xu-muted | 辅助文本 | 说明和元数据，仍须可读 |
-| --xu-brand | 品牌和主要操作 | 不兼作错误提示 |
-| --xu-brand-pressed | 主要操作按下 | 与 on-brand 配对，深于悬停背景 |
+| --xu-brand | 品牌文字与强调 | 不兼作错误提示 |
+| --xu-brand-solid | 实心品牌填充 | 主按钮、选中开关与计数徽标 |
+| --xu-brand-solid-hover | 实心品牌悬停 | 与 on-brand-solid 配对 |
+| --xu-brand-solid-pressed | 实心品牌按下 | 与 on-brand-solid 配对 |
+| --xu-on-brand-solid | 实心品牌上的文字 | 恒为 #ffffff，须与 brand-solid 系列成对使用 |
+| --xu-brand-pressed | 品牌强调按下 | 与 on-brand 配对，兼容既有填充 |
 | --xu-control-pressed | 次要操作按下 | 与 text 配对，保持边界可见 |
-| --xu-on-brand | 品牌色上的文字 | 必须与 brand 成对使用 |
+| --xu-on-brand | 品牌色上的文字 | 兼容既有 --xu-brand 填充 |
 | --xu-control-border | 可交互边界 | 输入框和未选中的控件 |
 | --xu-border | 装饰分隔 | 不承担唯一的控件识别 |
 | --xu-focus | 键盘焦点 | 2 px 贴合控件边界的轮廓（-2 px 偏移） |
@@ -25,9 +29,9 @@
 
 默认暗色曜石，允许用户切换至亮色宣纸。主题设置存于本地浏览器；存储不可用时继续正常工作。根元素使用 data-theme="dark" 或 data-theme="light"；导出的 tokens.css 默认暗色。
 
-朱砂主色在亮色使用 #be123c；暗色使用 #ff5274，以提高小面积操作的可读性。#ff5274 是 UI 光学校正色，不替代品牌标志原始用色。暗色主按钮使用深色文字；不能强行让两个主题都使用白字。
+朱砂强调色分离为前景强调与实心填充两层语义：`--xu-brand`（亮色 `#be123c`／暗色 `#fb7185`）用于暗/亮表面上的前景文字、线性高亮与图标选中态，确保小面积文字可读；`--xu-brand-solid` / `--xu-brand-solid-hover` / `--xu-brand-solid-pressed` 与 `--xu-on-brand-solid`（暗色 `#dc1a45` → `#e11d48` → `#be123c`／亮色 `#be123c` → `#9f1239` → `#881337`，配纯白文字 `#ffffff`）用于主按钮、选中开关、复选框与计数徽标等实心填充，兼顾金石朱砂厚重感与 WCAG AA（≥ 4.5:1）对比度。既有 `--xu-on-brand`（暗色 `#18050a`／亮色 `#ffffff`）保留供 `--xu-brand` 填充向后兼容。
 
-键盘焦点色与主题朱砂色统一（`--xu-focus`：暗色 `#ff5274`、亮色 `#be123c`），并采用贴合控件边界的 2 px 轮廓（`outline-offset: -2px`），避免在粘性顶栏或滚动容器中被裁切。实心品牌填充控件聚焦时改用 `--xu-on-brand` 保证对比度，错误控件聚焦保留 `--xu-danger`。
+键盘焦点色与主题朱砂强调色统一（`--xu-focus`：暗色 `#fb7185`、亮色 `#be123c`），并采用贴合控件边界的 2 px 轮廓（`outline-offset: -2px`），避免在粘性顶栏或滚动容器中被裁切。实心品牌填充控件聚焦时改用 `--xu-on-brand-solid` 保证对比度，错误控件聚焦保留 `--xu-danger`。
 
 ## 状态配对
 

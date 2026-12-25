@@ -2,6 +2,10 @@
 
 [English](MIGRATIONS.md) · [简体中文](MIGRATIONS.zh-CN.md)
 
+## 0.1.1-dev.5 → 0.1.1-dev.6
+
+请同步更新 `tokens.css`、`components.css`、`syntax.js` 与 `xu/xuui_tokens/mod.xu`。新增实心品牌填充语义 Token：`brand-solid`、`brand-solid-hover`、`brand-solid-pressed` 与 `on-brand-solid`（恒为 `#ffffff`）；原有 `brand`、`on-brand` 等键名保持向后兼容。实心主按钮、选中开关、复选框与计数徽标的焦点环改用 `var(--xu-on-brand-solid)`。新增 `src/syntax.js` 零依赖代码语法高亮器，构建产物与多语言资源同步包含 `assets/syntax.js` 及 `assets/en/syntax.js`。`xu/xuui_tokens/mod.xu` 导出 `brand_solid`、`brand_solid_hover`、`brand_solid_pressed` 与 `on_brand_solid`，并将默认 `accent` / `selection` 映射至实心朱砂填充（已验证至 XU `0.20.6`）。
+
 ## 0.1.1-dev.4 → 0.1.1-dev.5
 
 请同步更新 `tokens.css`、`components.css`、`interactions.js` 与 `xu/xuui_tokens/mod.xu`。`--xu-focus` 现与主题朱砂色统一（暗色 `#ff5274`／亮色 `#be123c`），采用 2 px 贴边轮廓（`outline-offset: -2px`）。新增 `radius-xl`、`shadow-sm`、`shadow-md`、`shadow-lg`、`shadow-color` 与 `surface-tint` Token。`interactions.js` 新增导出 `mountRichText` 与 `mountWorkspace`。`xu/xuui_tokens/mod.xu` 为 XU SDK 0.14.3+ 新增 `styles(dark)`、`dark_styles()`、`light_styles()` 与 `shadow_color(dark)`，并保留 `editor_styles(dark)` 与 `chart_appearance(dark)`（返回 `chart.ChartAppearance`）。
@@ -30,7 +34,7 @@ select 可使用 `xu-select-wrap` 与装饰性的 chevron-down SVG，取得跨�
 
 1. 下载 `downloads/xu-ui-resources-0.1.1-dev.1.tar.gz` 和同目录 `SHA256SUMS`。
 2. 使用 `shasum -a 256 -c SHA256SUMS`（Linux 可用 `sha256sum -c SHA256SUMS`）核验，再解压到独立目录。
-3. 保留 `MANIFEST.json`；其中记录资源版本、源码提交、工作区是否有改动及逐文件 SHA-256。离线资源包含 MIT 许可。
+3. 保留 `MANIFEST.json`；其中记录资源版本、源码提交、工作区是否有改动及逐文件 SHA-256。离线资源包含仓库 `LICENSE` 文件。
 4. 将 `assets/tokens.css` 与 `assets/components.css` 一起更新，按需替换 Sprite 或独立 SVG；核对亮暗主题、业务状态与键盘。
 
 不将预发布版本解释为正式兼容性保证；升级前固定完整版本和校验值。回退时恢复整套旧资源，避免混用新旧 Token 与样式。

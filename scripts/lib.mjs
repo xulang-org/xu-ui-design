@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { highlightCode } from '../src/syntax.js';
 
 export const root = new URL('../', import.meta.url);
 export const read = (path) => readFile(new URL(path, root), 'utf8');
@@ -53,7 +54,7 @@ export function markdown(source, locale = 'zh-CN') {
       const langLabel = lang ? lang.toUpperCase() : (locale === 'en' ? 'CODE' : '代码');
       const copyLabel = locale === 'en' ? 'Copy' : '复制';
       const copyAria = locale === 'en' ? 'Copy code' : '复制代码';
-      result.push(`<div class="xu-code-block"><div class="xu-code-header"><span class="xu-code-lang">${escape(langLabel)}</span><button type="button" class="xu-button ghost xu-code-copy" data-size="sm" data-copy-code aria-label="${copyAria}">${copyLabel}</button></div><pre tabindex="0"><code>${escape(code.join('\n'))}</code></pre></div>`);
+      result.push(`<div class="xu-code-block"><div class="xu-code-header"><span class="xu-code-lang">${escape(langLabel)}</span><button type="button" class="xu-button ghost xu-code-copy" data-size="sm" data-copy-code aria-label="${copyAria}">${copyLabel}</button></div><pre tabindex="0"><code>${highlightCode(code.join('\n'), lang)}</code></pre></div>`);
     } else if (/^#{1,4} /.test(line)) {
       const [, marks, title] = line.match(/^(#{1,4}) (.+)$/);
       result.push(`<h${marks.length}>${inline(title)}</h${marks.length}>`);

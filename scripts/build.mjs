@@ -19,7 +19,7 @@ await writeFile(new URL('assets/tokens.css', out), css);
 await writeFile(new URL('assets/icons.svg', out), `<svg xmlns="http://www.w3.org/2000/svg"><defs>${icons.map((v) => `<symbol id="${v.name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${v.body}</symbol>`).join('')}</defs></svg>`);
 await Promise.all(icons.map((v) => writeFile(new URL(`icons/${v.name}.svg`, out), svg(v, true))));
 await cp(new URL('src/brand/', root), new URL('assets/brand/', out), { recursive: true });
-await Promise.all(['components.css', 'site.css', 'app.js', 'interactions.js', 'component-pages.js','component-lab.css','boot.js','motion.js','motion-page.js','motion.css'].map((file) => cp(new URL(`src/${file}`, root), new URL(`assets/${file}`, out))));
+await Promise.all(['components.css', 'site.css', 'app.js', 'interactions.js', 'component-pages.js','component-lab.css','boot.js','motion.js','motion-page.js','motion.css','syntax.js'].map((file) => cp(new URL(`src/${file}`, root), new URL(`assets/${file}`, out))));
 await cp(new URL('tokens/tokens.json', root), new URL('tokens/tokens.json', out));
 await cp(new URL('icons/catalog.json', root), new URL('icons/catalog.json', out));
 const documents = async (items, directory, locale) => Promise.all(items.map(async item => {
@@ -37,7 +37,7 @@ const ratios = Object.fromEntries(Object.entries(tokens.themes).map(([mode, them
 ]));
 for (const locale of locales) {
   await mkdir(new URL(`assets/${locale}/`,out),{recursive:true});
-  for (const file of ['app.js','interactions.js','component-pages.js','motion.js','motion-page.js']) {
+  for (const file of ['app.js','interactions.js','component-pages.js','motion.js','motion-page.js','syntax.js']) {
     await writeFile(new URL(`assets/${locale}/${file}`,out),localize(await read(`src/${file}`),locale));
   }
   const docs = await documents(standards,'standards',locale);
@@ -64,7 +64,7 @@ async function emitEcosystemIntegration(outDir, pkgMeta, tok, iconList, stdList,
     domain,
     repo: 'https://github.com/xulang-org/xu-ui-design',
     version: pkgMeta.version,
-    xu_sdk: '0.19.2',
+    xu_sdk: '0.20.6',
     status: 'active',
     category: 'standard',
     locales: ['en', 'zh'],
@@ -104,8 +104,45 @@ async function emitEcosystemIntegration(outDir, pkgMeta, tok, iconList, stdList,
     await writeFile(new URL(`search-index-${lang}.json`, outDir), JSON.stringify(rows));
   }
 
-  // Generate 1200x630 PNG OG card (rsvg-convert if present, otherwise valid minimal PNG)
-  const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#09090b"/><rect width="1200" height="8" fill="#e11d48"/><text x="88" y="136" fill="#a1a1aa" font-family="Inter, sans-serif" font-size="24" font-weight="600">XU ECOSYSTEM · ui.xulang.org</text><text x="88" y="290" fill="#fafafa" font-family="Inter, sans-serif" font-size="78" font-weight="800">XUUI Design System</text><text x="88" y="362" fill="#a1a1aa" font-family="Inter, sans-serif" font-size="30">14 Bilingual Standards · Semantic Tokens · 60 Icons · 18 Contracts</text><text x="88" y="560" fill="#fb7185" font-family="ui-monospace, monospace" font-size="22">v${pkgMeta.version} · xulang.org</text></svg>`;
+  // Generate 1200x630 PNG OG card aligned with site-kit/og_gen.py
+  const ogBadges = ['14 Standards', 'Semantic Tokens', '60 SVG Icons', '18 Contracts'];
+  let ogBadgeX = 88;
+  const ogBadgeSvg = ogBadges.map((label) => {
+    const w = Math.max(120, label.length * 10.5 + 34);
+    const svgPart = `<rect x="${ogBadgeX}" y="438" width="${w}" height="40" rx="10" fill="#18181b" stroke="#27272a" stroke-width="1.5"/><text x="${(ogBadgeX + w / 2).toFixed(1)}" y="464" text-anchor="middle" fill="#f4f4f5" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="600">${escape(label)}</text>`;
+    ogBadgeX += w + 14;
+    return svgPart;
+  }).join('');
+  const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="g" cx="72%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#be123c"/>
+      <stop offset="55%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#09090b"/>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <rect width="1200" height="8" fill="url(#bar)"/>
+  <g opacity="0.06" stroke="#ffffff" stroke-width="1">
+    <path d="M0 120H1200M0 240H1200M0 360H1200M0 480H1200M240 0V630M480 0V630M720 0V630M960 0V630"/>
+  </g>
+  <g transform="translate(88 88)">
+    <rect width="68" height="68" rx="16" fill="#111114" stroke="#27272a" stroke-width="2"/>
+    <path d="M16 16H52V38C52 46 46 52 38 52H30C22 52 16 46 16 38V16Z" fill="none" stroke="#f4f4f5" stroke-width="4.2"/>
+    <path d="M25 26L33 34L25 42M43 26L35 34L43 42" fill="none" stroke="#fb7185" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="88" y="34" fill="#a1a1aa" font-family="Inter, PingFang SC, sans-serif" font-size="22" font-weight="600">XU ECOSYSTEM</text>
+    <text x="88" y="62" fill="#fb7185" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">ui.xulang.org</text>
+  </g>
+  <text x="88" y="295" fill="#fafafa" font-family="Inter, PingFang SC, sans-serif" font-size="74" font-weight="800" letter-spacing="-2">XUUI Design System</text>
+  <text x="88" y="365" fill="#a1a1aa" font-family="Inter, PingFang SC, sans-serif" font-size="28" font-weight="400">Official standards, Obsidian/Paper tokens, icons &amp; interactive contracts.</text>
+  ${ogBadgeSvg}
+  <text x="88" y="574" fill="#71717a" font-family="Inter, PingFang SC, sans-serif" font-size="20">v${escape(pkgMeta.version)} · Xu Commercial License 1.0 · xulang.org</text>
+</svg>`;
   const ogSvgUrl = new URL('assets/_og.svg', outDir);
   const ogPngUrl = new URL('assets/og-card.png', outDir);
   await writeFile(ogSvgUrl, ogSvg);
@@ -121,7 +158,26 @@ async function emitEcosystemIntegration(outDir, pkgMeta, tok, iconList, stdList,
     + `</urlset>\n`
   );
   await writeFile(new URL('robots.txt', outDir),
-    `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: ${domain}/sitemap.xml\n# llms.txt: ${domain}/llms.txt\n`
+    `# robots.txt for ${domain}\n`
+    + `# Under Xu Commercial License 1.0, unauthorized AI/ML training, scraping for\n`
+    + `# dataset creation, and automated data mining are prohibited without prior\n`
+    + `# written commercial authorization (EU Directive 2019/790 Art. 4(3) opt-out).\n`
+    + `User-agent: *\nAllow: /\n\n`
+    + `# Disallow unauthorized AI/ML training and automated data-mining crawlers\n`
+    + `# (Xu Commercial License 1.0 Section 3)\n`
+    + `User-agent: GPTBot\nDisallow: /\n\n`
+    + `User-agent: ClaudeBot\nDisallow: /\n\n`
+    + `User-agent: Claude-Web\nDisallow: /\n\n`
+    + `User-agent: Claude-User\nDisallow: /\n\n`
+    + `User-agent: Claude-SearchBot\nDisallow: /\n\n`
+    + `User-agent: anthropic-ai\nDisallow: /\n\n`
+    + `User-agent: Google-Extended\nDisallow: /\n\n`
+    + `User-agent: CCBot\nDisallow: /\n\n`
+    + `User-agent: Bytespider\nDisallow: /\n\n`
+    + `User-agent: Applebot-Extended\nDisallow: /\n\n`
+    + `User-agent: meta-externalagent\nDisallow: /\n\n`
+    + `User-agent: Amazonbot\nDisallow: /\n\n`
+    + `Sitemap: ${domain}/sitemap.xml\n# llms.txt: ${domain}/llms.txt\n`
   );
   await writeFile(new URL('llms.txt', outDir),
     `# XUUI Design System\n\n> Official interface design standards, semantic tokens, 60 SVG icons, and 18 interactive WCAG AA component contracts for the Xu ecosystem.\n\n- Showcase: ${domain}/\n- English Showcase: ${domain}/?lang=en\n- Chinese Showcase: ${domain}/?lang=zh-CN\n- Repository: https://github.com/xulang-org/xu-ui-design\n- Version: ${pkgMeta.version}\n- Tokens JSON: ${domain}/tokens/tokens.json\n- Native Xu Tokens: ${domain}/xu/xuui_tokens/mod.xu\n- Parent Ecosystem: https://xulang.org/ (LLM index: https://xulang.org/llms.txt)\n`

@@ -37,3 +37,39 @@ test('storage failure preserves settings and reports failure',async({page})=>{
   await expect(page.locator('#settings-status')).toContainText('本地保存失败');
   await expect(page.getByLabel('工作区名称 必填',{exact:true})).toHaveValue('保留的工作区');
 });
+
+test('ecosystem switcher renders two-column menu without wrapping and restores focus on Escape',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/#/overview');
+  const trigger=page.locator('#eco-toggle');
+  await expect(trigger).toContainText('XU 生态');
+  await trigger.click();
+  const menu=page.locator('#eco-menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('.eco-item[aria-current="true"]')).toContainText('XUUI');
+  const wrapped=await menu.locator('.eco-item-name').evaluateAll(els=>els.some(el=>el.getClientRects().length>1));
+  expect(wrapped).toBe(false);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('quick search dialog filters, navigates and restores focus on Escape',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/#/overview');
+  const trigger=page.locator('#quick-search-toggle');
+  await trigger.click();
+  const dialog=page.locator('#search-dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(dialog).toBeVisible();
+  const input=page.locator('#quick-search-input');
+  await input.fill('chart');
+  await expect(dialog.locator('.search-result-item').first()).toBeVisible();
+  await input.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/components\/chart$/);
+});

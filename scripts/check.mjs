@@ -26,9 +26,9 @@ for (const [mode, theme] of Object.entries(tokens.themes)) {
   for (const background of ['canvas','surface','elevated']) {
     for (const foreground of ['text','muted','brand','success','warning','danger','info']) pairs.push([foreground,background,4.5]);
     for (let i = 1; i <= 8; i++) pairs.push([`chart-${i}`,background,3]);
-    pairs.push(['control-border',background,3], ['focus',background,3]);
+    pairs.push(['control-border',background,3], ['focus',background,3], ['brand-solid',background,3]);
   }
-  pairs.push(['on-brand','brand',4.5], ['on-brand','brand-hover',4.5], ['on-brand','brand-pressed',4.5], ['text','control-pressed',4.5], ['control-border','control-pressed',3], ['brand','brand-soft',4.5]);
+  pairs.push(['on-brand','brand',4.5], ['on-brand','brand-hover',4.5], ['on-brand','brand-pressed',4.5], ['on-brand-solid','brand-solid',4.5], ['on-brand-solid','brand-solid-hover',4.5], ['on-brand-solid','brand-solid-pressed',4.5], ['text','control-pressed',4.5], ['control-border','control-pressed',3], ['brand','brand-soft',4.5]);
   for (const status of ['success','warning','danger','info']) pairs.push([status,`${status}-soft`,4.5]);
   for (const [fg,bg,min] of pairs) {
     const ratio = contrast(theme[fg], theme[bg]);
@@ -74,7 +74,7 @@ for (const doc of docs) {
   }
   assert.equal(outlines[0],outlines[1],`${doc.id}: keep section deep links aligned across languages`);
 }
-for (const file of ['src/app.js','src/boot.js','scripts/localize.mjs','scripts/build.mjs','scripts/serve.mjs','scripts/lib.mjs','scripts/package.mjs','scripts/check-hygiene.mjs','scripts/native-tokens.mjs','src/interactions.js','src/component-pages.js','src/motion.js','src/motion-page.js']) {
+for (const file of ['src/app.js','src/boot.js','src/syntax.js','scripts/localize.mjs','scripts/build.mjs','scripts/serve.mjs','scripts/lib.mjs','scripts/package.mjs','scripts/check-hygiene.mjs','scripts/native-tokens.mjs','src/interactions.js','src/component-pages.js','src/motion.js','src/motion-page.js']) {
   const result = spawnSync(process.execPath, ['--check', fileURLToPath(new URL(file, root))], { encoding:'utf8' });
   assert.equal(result.status, 0, result.stderr);
 }
@@ -107,7 +107,7 @@ for (const locale of ['en','zh-CN']) {
   assert.equal(localized.locale,locale);
   assert.equal(localized.docs.length,14);
   assert.equal(localized.components.length,contracts.length);
-  for (const file of ['app.js','component-pages.js','interactions.js','motion.js','motion-page.js']) {
+  for (const file of ['app.js','component-pages.js','interactions.js','motion.js','motion-page.js','syntax.js']) {
     const path=`dist/assets/${locale}/${file}`;
     const syntax=spawnSync(process.execPath,['--check',fileURLToPath(new URL(path,root))],{encoding:'utf8'});
     assert.equal(syntax.status,0,syntax.stderr);

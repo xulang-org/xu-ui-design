@@ -4,9 +4,9 @@
 .xu-button > .xu-icon, .xu-icon-button > .xu-icon { display: block; width: var(--_xu-button-icon-size,var(--xu-icon-md)); height: var(--_xu-button-icon-size,var(--xu-icon-md)); margin: 0; color: inherit; }
 .xu-button:hover:not(:disabled), .xu-icon-button:hover:not(:disabled) { background: var(--xu-subtle); border-color: color-mix(in srgb,var(--xu-text) 45%,var(--xu-control-border)); }
 .xu-button:active:not(:disabled), .xu-icon-button:active:not(:disabled) { background: var(--xu-control-pressed); }
-.xu-button.primary { background: var(--xu-brand); color: var(--xu-on-brand); border-color: var(--xu-brand); }
-.xu-button.primary:hover:not(:disabled) { background: var(--xu-brand-hover); border-color: var(--xu-brand-hover); }
-.xu-button.primary:active:not(:disabled) { background: var(--xu-brand-pressed); border-color: var(--xu-brand-pressed); }
+.xu-button.primary { background: var(--xu-brand-solid); color: var(--xu-on-brand-solid); border-color: var(--xu-brand-solid); }
+.xu-button.primary:hover:not(:disabled) { background: var(--xu-brand-solid-hover); border-color: var(--xu-brand-solid-hover); }
+.xu-button.primary:active:not(:disabled) { background: var(--xu-brand-solid-pressed); border-color: var(--xu-brand-solid-pressed); }
 .xu-button.ghost { background: transparent; border-color: transparent; }
 .xu-button.ghost:hover:not(:disabled) { background: var(--xu-elevated); border-color: transparent; }
 .xu-button.ghost:active:not(:disabled) { background: var(--xu-control-pressed); }
@@ -38,17 +38,17 @@
 .xu-check { display: flex; align-items: center; gap: var(--xu-space-2); min-height: var(--xu-target-min); cursor: pointer; font-size: var(--xu-text-sm); }
 .xu-check input[type="checkbox"]:not(.xu-switch), .xu-checkbox { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0; flex-shrink: 0; border: 1.5px solid var(--xu-control-border); border-radius: var(--xu-radius-sm); background: var(--xu-surface); display: inline-grid; place-items: center; cursor: pointer; transition: background-color var(--xu-duration-fast) var(--xu-ease-out), border-color var(--xu-duration-fast) var(--xu-ease-out); }
 .xu-check input[type="checkbox"]:not(.xu-switch):hover:not(:disabled), .xu-checkbox:hover:not(:disabled) { border-color: color-mix(in srgb,var(--xu-text) 72%,var(--xu-control-border)); }
-.xu-check input[type="checkbox"]:not(.xu-switch):checked, .xu-checkbox:checked, .xu-check input[type="checkbox"]:not(.xu-switch):indeterminate, .xu-checkbox:indeterminate { background: var(--xu-brand); border-color: var(--xu-brand); }
-.xu-check input[type="checkbox"]:not(.xu-switch):checked::after, .xu-checkbox:checked::after { content: ''; width: 10px; height: 10px; background: var(--xu-on-brand); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
-.xu-check input[type="checkbox"]:not(.xu-switch):indeterminate::after, .xu-checkbox:indeterminate::after { content: ''; width: 10px; height: 2px; border-radius: 1px; background: var(--xu-on-brand); }
+.xu-check input[type="checkbox"]:not(.xu-switch):checked, .xu-checkbox:checked, .xu-check input[type="checkbox"]:not(.xu-switch):indeterminate, .xu-checkbox:indeterminate { background: var(--xu-brand-solid); border-color: var(--xu-brand-solid); }
+.xu-check input[type="checkbox"]:not(.xu-switch):checked::after, .xu-checkbox:checked::after { content: ''; width: 10px; height: 10px; background: var(--xu-on-brand-solid); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+.xu-check input[type="checkbox"]:not(.xu-switch):indeterminate::after, .xu-checkbox:indeterminate::after { content: ''; width: 10px; height: 2px; border-radius: 1px; background: var(--xu-on-brand-solid); }
 .xu-check input[type="checkbox"]:not(.xu-switch):disabled, .xu-checkbox:disabled { opacity: .5; cursor: not-allowed; }
 .xu-check input.xu-switch { width: 40px; height: 24px; }
 .xu-switch { appearance: none; -webkit-appearance: none; width: 40px; height: 24px; border: 1px solid var(--xu-control-border); border-radius: var(--xu-radius-full); background: var(--xu-elevated); position: relative; cursor: pointer; flex-shrink: 0; transition: border-color var(--xu-duration-fast) var(--xu-ease-out), background-color var(--xu-duration-fast) var(--xu-ease-out); }
 .xu-switch:hover:not(:disabled) { border-color: color-mix(in srgb,var(--xu-text) 72%,var(--xu-control-border)); }
 .xu-switch::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--xu-muted); top: 3px; left: 3px; transition: transform var(--xu-duration-fast) var(--xu-ease-out), background-color var(--xu-duration-fast) var(--xu-ease-out); }
-.xu-switch:checked { background: var(--xu-brand); border-color: var(--xu-brand); }
-.xu-switch:checked:hover:not(:disabled) { background: var(--xu-brand-hover); border-color: var(--xu-brand-hover); }
-.xu-switch:checked::after { transform: translateX(16px); background: var(--xu-on-brand); }
+.xu-switch:checked { background: var(--xu-brand-solid); border-color: var(--xu-brand-solid); }
+.xu-switch:checked:hover:not(:disabled) { background: var(--xu-brand-solid-hover); border-color: var(--xu-brand-solid-hover); }
+.xu-switch:checked::after { transform: translateX(16px); background: var(--xu-on-brand-solid); }
 .xu-switch:disabled { opacity: .5; cursor: not-allowed; }
 .xu-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--xu-radius-sm); background: var(--xu-elevated); color: var(--xu-muted); padding: 4px 8px; font: 500 var(--xu-text-xs)/1.4 var(--xu-font-sans); }
 .xu-badge > .xu-icon { width: 14px; height: 14px; }
@@ -99,7 +99,7 @@
 .xu-progress.danger::-webkit-progress-value { background: var(--xu-danger); }
 .xu-progress.danger::-moz-progress-bar { background: var(--xu-danger); }
 .xu-badge.brand { background: var(--xu-brand-soft); color: var(--xu-brand); }
-.xu-badge[data-variant="count"] { min-width: 22px; height: 22px; justify-content: center; padding: 0 7px; border-radius: var(--xu-radius-full); background: var(--xu-brand); color: var(--xu-on-brand); font-variant-numeric: tabular-nums; font-weight: 600; }
+.xu-badge[data-variant="count"] { min-width: 22px; height: 22px; justify-content: center; padding: 0 7px; border-radius: var(--xu-radius-full); background: var(--xu-brand-solid); color: var(--xu-on-brand-solid); font-variant-numeric: tabular-nums; font-weight: 600; }
 .xu-badge[data-variant="dot"] { width: 8px; height: 8px; padding: 0; border-radius: 50%; background: var(--xu-brand); flex-shrink: 0; }
 .xu-badge[hidden] { display: none; }
 .xu-divider { border: 0; border-top: 1px solid var(--xu-border); margin: 0; width: 100%; }
@@ -134,8 +134,15 @@
 .xu-code-header { display: flex; justify-content: space-between; align-items: center; gap: var(--xu-space-2); padding: var(--xu-space-2) var(--xu-space-3) var(--xu-space-2) var(--xu-space-4); border-bottom: 1px solid var(--xu-border); background: var(--xu-surface); }
 .xu-code-lang { font: 600 var(--xu-text-xs)/1 var(--xu-font-mono); color: var(--xu-muted); letter-spacing: .04em; }
 .xu-code-block > pre { margin: 0; border: 0; border-radius: 0; background: transparent; padding: var(--xu-space-4) var(--xu-space-5); }
+.xu-syn-hash, .xu-syn-kw { color: var(--xu-brand); font-weight: 600; }
+.xu-syn-mod { color: var(--xu-info); font-weight: 600; }
+.xu-syn-type { color: var(--xu-info); }
+.xu-syn-attr { color: var(--xu-chart-5); }
+.xu-syn-str { color: var(--xu-success); }
+.xu-syn-flow, .xu-syn-num { color: var(--xu-warning); }
+.xu-syn-cmt { color: var(--xu-muted); font-style: italic; }
 :where(.xu-button,.xu-icon-button,.xu-input,.xu-select,.xu-textarea,.xu-switch,.xu-range,.xu-check input[type="checkbox"],.xu-checkbox):focus-visible { outline: 2px solid var(--xu-focus); outline-offset: -2px; }
-:where(.xu-button.primary,.xu-switch:checked,.xu-check input[type="checkbox"]:checked,.xu-checkbox:checked,.xu-check input[type="checkbox"]:indeterminate,.xu-checkbox:indeterminate):focus-visible { outline: 2px solid var(--xu-on-brand); outline-offset: -2px; }
+:where(.xu-button.primary,.xu-switch:checked,.xu-check input[type="checkbox"]:checked,.xu-checkbox:checked,.xu-check input[type="checkbox"]:indeterminate,.xu-checkbox:indeterminate):focus-visible { outline: 2px solid var(--xu-on-brand-solid); outline-offset: -2px; }
 :where(.xu-input,.xu-textarea)[aria-invalid="true"]:focus-visible { outline: 2px solid var(--xu-danger); outline-offset: -2px; }
 .xu-spinner { animation: xu-spin 1s linear infinite; }
 @keyframes xu-spin { to { transform: rotate(360deg); } }

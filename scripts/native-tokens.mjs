@@ -1,8 +1,8 @@
-// Generate the verified Styles, Editor, Chart and Frame token contract for XU SDK 0.14.3+.
+// Generate the verified Styles, Editor, Chart and Frame token contract for XU SDK 0.14.3+ (verified through 0.20.6).
 export function nativeTokens(tokens) {
   const rgb = hex => hex.slice(1).match(/../g).slice(0,3).map(part=>parseInt(part,16)).join(',');
   const rgba = hex => hex.slice(1).match(/../g).slice(0,4).map(part=>parseInt(part,16)).join(',');
-  const roles=['canvas','surface','elevated','subtle','border','text','muted','brand','brand-hover','brand-pressed','brand-soft','focus','control-border','control-pressed','on-brand','success','success-soft','warning','warning-soft','danger','danger-soft','info','info-soft','chart-1','chart-2','chart-3','chart-4','chart-5','chart-6','chart-7','chart-8'];
+  const roles=['canvas','surface','elevated','subtle','border','text','muted','brand','brand-hover','brand-pressed','brand-solid','brand-solid-hover','brand-solid-pressed','on-brand-solid','brand-soft','focus','control-border','control-pressed','on-brand','success','success-soft','warning','warning-soft','danger','danger-soft','info','info-soft','chart-1','chart-2','chart-3','chart-4','chart-5','chart-6','chart-7','chart-8'];
   const functions=roles.map(role=>`pub fn ${role.replaceAll('-','_')}(dark bool) draw.Color {
     if dark { << draw.rgb(${rgb(tokens.themes.dark[role])}) }
     << draw.rgb(${rgb(tokens.themes.light[role])})
@@ -139,15 +139,15 @@ pub fn styles(dark bool) widgets.Styles {
     p.disabled = surface(dark)
     p.foreground = text(dark)
     p.muted = muted(dark)
-    p.accent = brand(dark)
-    p.on_accent = on_brand(dark)
+    p.accent = brand_solid(dark)
+    p.on_accent = on_brand_solid(dark)
     p.focus = focus(dark)
     p.border = control_border(dark)
     p.invalid = danger(dark)
     p.invalid_fill = danger_soft(dark)
     p.read_only = subtle(dark)
-    p.selection = brand(dark)
-    p.selection_text = on_brand(dark)
+    p.selection = brand_solid(dark)
+    p.selection_text = on_brand_solid(dark)
     p.placeholder = muted(dark)
 
     apply_palette($&result.button, &p)

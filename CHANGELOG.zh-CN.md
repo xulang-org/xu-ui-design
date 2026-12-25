@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) · [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.1.1-dev.6
+
+- 分离暗色前景朱砂强调色（`--xu-brand`）与实心品牌填充 Token（`--xu-brand-solid` / `--xu-brand-solid-hover` / `--xu-brand-solid-pressed` / `--xu-on-brand-solid`），主按钮、选中开关、复选框与计数徽标在暗色下回归正统朱砂红底配纯白字（对比度 ≥ 4.70:1），并同步更新 `xu/xuui_tokens/mod.xu`（已验证至 XU `0.20.6`）。
+- 新增零依赖单遍代码语法高亮器 `src/syntax.js`，遵循 VI v2.6.0 §5.1–5.2（`#ui/*` 模块导入渲染为朱砂红 `#` 与冰蓝模块路径，无损保留原始复制文本）。
+- 顶栏与导航对齐生态外壳：增加顶部 `2px` 朱砂渐变饰线、全大写 `XU 生态` 双栏分组切换菜单（含移动端抽屉入口）及 `⌘K` / `/` 全局速查弹窗。
+- 精修视觉与阅读体验：长文阅读正文提亮至 88% 主墨色、收束主容器宽度至 `1380px`、桌面端目录去除多余折叠箭头、组件实验室目录卡片化、组件详情页去除重复导语并吸顶右栏、修正总览预览卡与卡片脚部右缘光学对齐、强化同底色 Canvas 色块边界。
+- 同步 Xu Commercial License 1.0 `robots.txt` AI 爬虫限制与精制 1200×630 `og-card.png` 分享卡母版。
+
 ## 0.1.1-dev.5
 
 - 统一 Web 与原生 `xuui_tokens` 的键盘焦点契约为 2 px 贴边朱砂轮廓（`--xu-focus`；实心品牌控件使用 `--xu-on-brand`，错误输入保留 `--xu-danger`）。

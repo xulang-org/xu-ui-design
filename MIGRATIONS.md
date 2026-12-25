@@ -2,6 +2,10 @@
 
 [English](MIGRATIONS.md) · [简体中文](MIGRATIONS.zh-CN.md)
 
+## 0.1.1-dev.5 → 0.1.1-dev.6
+
+Update `tokens.css`, `components.css`, `syntax.js` and `xu/xuui_tokens/mod.xu` together. New solid brand tokens are `brand-solid`, `brand-solid-hover`, `brand-solid-pressed` and `on-brand-solid` (`#ffffff`); existing `brand` and `on-brand` tokens stay intact for backward compatibility. Focus rings on solid primary buttons, checked switches, checkboxes and count badges now use `var(--xu-on-brand-solid)`. Builds now emit the zero-dependency syntax highlighter at `assets/syntax.js` and `assets/en/syntax.js`. `xu/xuui_tokens/mod.xu` exports `brand_solid`, `brand_solid_hover`, `brand_solid_pressed` and `on_brand_solid`, mapping default `accent` and `selection` to solid cinnabar (verified on XU `0.20.6`).
+
 ## 0.1.1-dev.4 → 0.1.1-dev.5
 
 Update `tokens.css`, `components.css`, `interactions.js` and `xu/xuui_tokens/mod.xu` together. `--xu-focus` now aligns with Cinnabar (`#ff5274` dark / `#be123c` light) using a flush 2 px boundary (`outline-offset: -2px`). New tokens are `radius-xl`, `shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-color` and `surface-tint`. `interactions.js` additionally exports `mountRichText` and `mountWorkspace`. `xu/xuui_tokens/mod.xu` adds `styles(dark)`, `dark_styles()`, `light_styles()` and `shadow_color(dark)` for XU SDK 0.14.3+ while retaining `editor_styles(dark)` and `chart_appearance(dark)` (`chart.ChartAppearance`).
@@ -32,7 +36,7 @@ Existing token names, CSS classes and the original 48 icon names are preserved. 
 
 1. Download the versioned `downloads/xu-ui-resources-*.tar.gz` and `SHA256SUMS` from the same build.
 2. Run `shasum -a 256 -c SHA256SUMS` (or `sha256sum -c SHA256SUMS` on Linux), then extract into a separate directory.
-3. Retain `MANIFEST.json`: it records the resource version, source revision, dirty-tree status and per-file hashes. Offline resources include the MIT license.
+3. Retain `MANIFEST.json`: it records the resource version, source revision, dirty-tree status and per-file hashes. Offline resources include the repository `LICENSE` file.
 4. Update token and component CSS together, optionally replace the sprite or individual SVGs, and check both themes, application states and keyboard behavior.
 
 Pin the complete prerelease version and checksum; a prerelease is not a stable compatibility promise. Roll back the entire previous resource set rather than mixing token and style versions.

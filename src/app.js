@@ -1,6 +1,7 @@
 import { componentDetail, mountComponent } from './component-pages.js';
 import { acknowledge, clearReceipt, showStatus, settle, stamp, disposeMotion } from './motion.js';
 import { motionPage, mountMotionPage } from './motion-page.js';
+import { highlightCode } from './syntax.js';
 const $ = (selector, parent = document) => parent.querySelector(selector);
 const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -9,10 +10,14 @@ const button = (label, attrs = '', variant = '') => `<button type="button" class
 const link = (label, route, variant = '') => `<a class="xu-button ${variant}" href="#/${route}">${label}</a>`;
 const main = $('#main');
 const dialog = $('#detail-dialog');
+const searchDialog = $('#search-dialog');
 let data;
 let activeRoute = 'overview';
 let toastTimer;
 let opener;
+let searchOpener;
+let searchIndex = 0;
+let searchItems = [];
 let pageCleanup;
 
 // The English client is compiled from this controller and the shared copy catalog.
@@ -24,20 +29,33 @@ $('.skip-link').addEventListener('click',event => {
 });
 $('.wordmark').setAttribute('aria-label','XUUI 设计系统首页');
 $('.wordmark-note').textContent = '设计标准与资源';
-$('#eco-toggle').textContent = 'Xu 生态 ▾';
-$('#eco-toggle').setAttribute('aria-label','Xu 生态站点导航');
+$('#eco-toggle').innerHTML = `<span class="eco-dot" aria-hidden="true"></span><span>XU 生态</span>${icon('chevron-down','eco-caret')}`;
+$('#eco-toggle').setAttribute('aria-label','XU 生态站点导航');
 const isZhEco = document.documentElement.lang.toLowerCase().startsWith('zh');
 const ecoSuffix = isZhEco ? 'zh/' : '';
-const ecoSites = [
-  ['XU 语言主站', 'xulang.org', `https://xulang.org/${ecoSuffix}`],
-  ['XUOS 操作系统', 'os.xulang.org', `https://os.xulang.org/${ecoSuffix}`],
-  ['xum 媒体引擎', 'xum.xulang.org', `https://xum.xulang.org/${ecoSuffix}`],
-  ['Nexus 游戏引擎', 'nexus.xulang.org', `https://nexus.xulang.org/${ecoSuffix}`],
-  ['Horizon 浏览器', 'horizon.xulang.org', `https://horizon.xulang.org/${ecoSuffix}`],
-  ['XUN 配置规范', 'xun.xulang.org', `https://xun.xulang.org/${ecoSuffix}`],
-  ['全生态总览', 'xulang.org/ecosystem', `https://xulang.org/${ecoSuffix}ecosystem/`],
+const ecoColumns = [
+  [
+    ['核心与语言', [
+      ['XU 语言主站', 'xulang.org', `https://xulang.org/${ecoSuffix}`, '编译期内存安全系统语言与演练场', 'xu'],
+    ]],
+    ['规范与设计', [
+      ['XUN 配置记法', 'xun.xulang.org', `https://xun.xulang.org/${ecoSuffix}`, '无引号现代配置记法与显式类型', 'xun'],
+      ['XUUI 设计系统', '#/', '#/overview', '语义 Token、60 图标与 18 项组件契约', 'ui'],
+    ]],
+  ],
+  [
+    ['系统与引擎', [
+      ['XUOS 操作系统', 'os.xulang.org', `https://os.xulang.org/${ecoSuffix}`, '多架构零 GC 能力微内核操作系统', 'os'],
+      ['xum 媒体引擎', 'xum.xulang.org', `https://xum.xulang.org/${ecoSuffix}`, 'GPU 优先音视频、滤镜与 MCP 2.0 引擎', 'xum'],
+      ['Nexus 游戏引擎', 'nexus.xulang.org', `https://nexus.xulang.org/${ecoSuffix}`, '纯 Xu 2D/3D 游戏引擎与脚本系统', 'nexus'],
+      ['Horizon 浏览器', 'horizon.xulang.org', `https://horizon.xulang.org/${ecoSuffix}`, '纯 Xu 浏览器与嵌入式 WebView 引擎', 'horizon'],
+    ]],
+  ],
 ];
-$('#eco-menu').innerHTML = ecoSites.map(([label, host, href]) => `<a class="eco-link" href="${href}"><strong>${label}</strong><span>${host}</span></a>`).join('');
+const ecoFlatSites = ecoColumns.flatMap((col) => col.flatMap(([, items]) => items));
+$('#eco-menu').innerHTML = `<div class="eco-groups">${ecoColumns.map((col) => `<div class="eco-col">${col.map(([gTitle, items]) => `<div class="eco-group"><p class="eco-group-title">${gTitle}</p>${items.map(([label, host, href, desc, id]) => `<a class="eco-item" href="${href}"${id==='ui'?' aria-current="true"':''}><span class="eco-item-head"><strong class="eco-item-name">${label}</strong>${id==='ui'?`<span class="eco-item-current">当前</span>`:`<span class="eco-item-host">${host}</span>`}</span><span class="eco-item-desc">${desc}</span></a>`).join('')}</div>`).join('')}</div>`).join('')}</div><div class="eco-footer"><a href="https://xulang.org/${ecoSuffix}ecosystem/">探索完整生态 ${icon('arrow-right')}</a><a href="https://fatext.com/" target="_blank" rel="noopener noreferrer">Fatext ${icon('external-link')}</a></div>`;
+$('#quick-search-toggle')?.setAttribute('aria-label','全局搜索');
+if ($('.quick-search-label')) $('.quick-search-label').textContent = '搜索';
 $('#sidebar').setAttribute('aria-label','设计系统导航');
 $('#menu-toggle').setAttribute('aria-label','展开导航');
 $('a[href="https://github.com/xulang-org/xu-ui-design"]').setAttribute('aria-label','查看 GitHub 仓库');
@@ -111,6 +129,10 @@ function navigation() {
       <summary>规范目录 <span>${data.docs.length}</span></summary>
       ${data.docs.map((doc, i) => `<a class="nav-link sub-link" href="#/standards/${doc.id}" ${current(`standards/${doc.id}`)}><span class="nav-number">${String(i + 1).padStart(2, '0')}</span>${doc.title}</a>`).join('')}
     </details>
+    <details class="nav-standards nav-eco">
+      <summary>XU 生态站点 <span>${ecoFlatSites.length}</span></summary>
+      ${ecoFlatSites.map(([label, , href, , id]) => `<a class="nav-link sub-link" href="${href}"${id==='ui'?' aria-current="page"':''}>${label}</a>`).join('')}
+    </details>
   </nav><div class="sidebar-footer"><span class="sidebar-status">浏览器参考实现</span><p>规范与效果，同一份来源。</p><a href="./tokens/tokens.json" download>${icon('download')} 下载设计 Token</a><a href="https://xulang.org/${ecoSuffix}">${icon('arrow-right')} 返回 xulang.org</a></div>`;
 }
 
@@ -121,11 +143,11 @@ const breadcrumbs = (trail) => {
 const heading = (en, title, text) => `<div class="page-heading"><h1 tabindex="-1">${title}</h1><p class="lead">${text}</p></div>`;
 const footer = () => `<footer class="footnote"><span>XUUI / ${data.version} · 设计标准与浏览器参考实现</span><span>XUUI DESIGN SYSTEM</span></footer>`;
 const demoTitle = (title, standard) => `<div class="demo-title"><h2>${title}</h2><a href="#/standards/${standard}">阅读对应标准 ${icon('arrow-right')}</a></div>`;
-const code = (content, lang = 'HTML') => `<details><summary>查看使用代码</summary><div class="xu-code-block"><div class="xu-code-header"><span class="xu-code-lang">${esc(lang)}</span><button type="button" class="xu-button ghost xu-code-copy" data-size="sm" data-copy-code aria-label="复制代码">复制</button></div><pre tabindex="0"><code>${esc(content)}</code></pre></div></details>`;
+const code = (content, lang = 'HTML') => `<details><summary>查看使用代码</summary><div class="xu-code-block"><div class="xu-code-header"><span class="xu-code-lang">${esc(lang)}</span><button type="button" class="xu-button ghost xu-code-copy" data-size="sm" data-copy-code aria-label="复制代码">复制</button></div><pre tabindex="0"><code>${highlightCode(content, lang)}</code></pre></div></details>`;
 
 function swatches() {
   const theme = data.tokens.themes[document.documentElement.dataset.theme];
-  return `<div class="color-strip">${[['brand','朱砂 / BRAND'],['text','金石 / INK'],['canvas',document.documentElement.dataset.theme === 'light' ? '宣纸 / CANVAS' : '曜石 / CANVAS'],['success','松绿 / SUCCESS'],['info','海蓝 / INFO']].map(([key, label]) => `<div class="color-sample"><span class="swatch" style="background:var(--xu-${key})"></span><p>${label}</p><code>${theme[key].toUpperCase()}</code></div>`).join('')}</div>`;
+  return `<div class="color-strip">${[['brand-solid','朱砂 / BRAND'],['text','金石 / INK'],['canvas',document.documentElement.dataset.theme === 'light' ? '宣纸 / CANVAS' : '曜石 / CANVAS'],['success','松绿 / SUCCESS'],['info','海蓝 / INFO']].map(([key, label]) => `<div class="color-sample"><span class="swatch" style="background:var(--xu-${key})"></span><p>${label}</p><code>${theme[key].toUpperCase()}</code></div>`).join('')}</div>`;
 }
 
 function overview() {
@@ -195,7 +217,7 @@ function foundations() {
   const colorGroups = [
     ['表面与层级', ['canvas','surface','elevated','subtle','surface-tint','shadow-color','overlay']],
     ['文字与边界', ['text','muted','border','control-border','control-pressed']],
-    ['品牌与焦点', ['brand','brand-hover','brand-pressed','brand-soft','on-brand','focus']],
+    ['品牌与焦点', ['brand','brand-hover','brand-pressed','brand-soft','on-brand','brand-solid','brand-solid-hover','brand-solid-pressed','on-brand-solid','focus']],
     ['语义状态', ['success','success-soft','warning','warning-soft','danger','danger-soft','info','info-soft']]
   ];
   const chartRows = Object.entries(theme).filter(([key]) => key.startsWith('chart-'));
@@ -453,6 +475,7 @@ function bindPage() {
 
 function render(focus = false) {
   if (dialog.open) {opener=undefined;dialog.close();}
+  if (searchDialog?.open) {searchOpener=undefined;searchDialog.close();}
   pageCleanup?.(); pageCleanup=undefined;
   disposeMotion(main);
   const [route, section] = location.hash.replace(/^#\//, '').split('#');
@@ -485,6 +508,101 @@ $('#menu-toggle').addEventListener('click', () => {
   $('#menu-toggle').setAttribute('aria-expanded', String(open));
   $('#menu-toggle').setAttribute('aria-label', open ? '收起导航' : '展开导航');
 });
+function closeEcoMenu() {
+  const menu = $('#eco-menu');
+  if (!menu.hidden) {
+    menu.hidden = true;
+    $('#eco-toggle').setAttribute('aria-expanded', 'false');
+  }
+}
+
+function buildQuickSearchItems() {
+  if (!data) return [];
+  const mode = document.documentElement.dataset.theme;
+  const theme = data.tokens.themes[mode];
+  const pages = [
+    ['总览', 'overview', '视图', 'overview brand theme preview 总览 主题'],
+    ['设计标准', 'standards', '视图', 'standards docs guidelines 设计标准 文档'],
+    ['基础与 Token', 'foundations', '视图', 'foundations tokens color type spacing 基础 颜色 字体 间距'],
+    ['组件实验室', 'components', '视图', 'components lab widgets 组件实验室 契约'],
+    ['ICON 图标库', 'icons', '视图', 'icons svg library 图标库'],
+    ['动效与反馈', 'motion', '视图', 'motion feedback reduced 动效 反馈'],
+    ['页面模式', 'patterns', '视图', 'patterns settings table empty 页面模式 设置 表格'],
+  ].map(([title, route, kind, meta]) => ({ title, subtitle: kind, route, kind, search: `${title} ${meta}`.toLowerCase() }));
+  const docItems = data.docs.map((doc) => ({ title: doc.title, subtitle: doc.summary, route: `standards/${doc.id}`, kind: '标准', search: `${doc.title} ${doc.summary} ${doc.id} ${doc.search}`.toLowerCase() }));
+  const compItems = data.components.map((item) => ({ title: item.title, subtitle: item.summary, route: `components/${item.id}`, kind: '组件', search: `${item.title} ${item.summary} ${item.id} ${item.search}`.toLowerCase() }));
+  const iconItems = data.icons.map((item) => ({ title: `${item.label} (${item.name})`, subtitle: item.category, route: 'icons', iconName: item.name, kind: '图标', search: `${item.name} ${item.search}`.toLowerCase() }));
+  const tokenItems = [...Object.entries(theme), ...Object.entries(data.tokens.base)].map(([key, value]) => ({ title: `--xu-${key}`, subtitle: String(value), route: 'foundations', kind: 'Token', search: `--xu-${key} ${key} ${value}`.toLowerCase() }));
+  return [...pages, ...docItems, ...compItems, ...iconItems, ...tokenItems];
+}
+
+function updateQuickSearch() {
+  const input = $('#quick-search-input');
+  const list = $('#quick-search-results');
+  if (!input || !list) return;
+  const query = input.value.trim().toLowerCase();
+  const pool = buildQuickSearchItems();
+  const score = (item) => {
+    const title = item.title.toLowerCase();
+    const id = item.route.split('/').pop().toLowerCase();
+    if (id === query || item.iconName === query) return 3;
+    if (title.includes(query)) return 2;
+    return 1;
+  };
+  searchItems = (query ? pool.filter((item) => item.search.includes(query)).sort((a, b) => score(b) - score(a)) : pool.slice(0, 12)).slice(0, 16);
+  searchIndex = 0;
+  list.innerHTML = searchItems.length ? searchItems.map((item, idx) => `<button type="button" role="option" class="search-result-item" data-search-idx="${idx}" aria-selected="${idx === 0}"><span class="search-result-main"><strong>${esc(item.title)}</strong><small>${esc(item.subtitle)}</small></span><span class="xu-badge">${esc(item.kind)}</span></button>`).join('') : `<div class="search-empty">没有找到匹配结果，试试标准名称、组件、图标或 Token。</div>`;
+}
+
+function moveQuickSearch(delta) {
+  if (!searchItems.length) return;
+  searchIndex = (searchIndex + delta + searchItems.length) % searchItems.length;
+  $$('[data-search-idx]', searchDialog).forEach((el, idx) => {
+    const active = idx === searchIndex;
+    el.setAttribute('aria-selected', String(active));
+    if (active) el.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+function selectQuickSearch(idx) {
+  const item = searchItems[idx];
+  if (!item) return;
+  if (item.iconName) selectedIcon = item.iconName;
+  searchOpener = undefined;
+  searchDialog.close();
+  location.hash = `#/${item.route}`;
+  render(true);
+}
+
+function openQuickSearch(trigger) {
+  if (!data || !searchDialog) return;
+  closeEcoMenu();
+  if (dialog.open) return;
+  if (searchDialog.open) { $('#quick-search-input')?.focus(); return; }
+  searchOpener = trigger || document.activeElement;
+  searchDialog.innerHTML = `<div class="search-dialog-head"><h2 id="search-dialog-title" class="sr-only">全局搜索</h2>${icon('search')}<input id="quick-search-input" type="search" class="search-dialog-input" placeholder="搜索标准、组件、图标或 Token…" aria-label="搜索标准、组件、图标或 Token" autocomplete="off"><kbd class="quick-search-kbd">ESC</kbd></div><div class="search-dialog-results" id="quick-search-results" role="listbox" aria-label="搜索结果"></div><div class="search-dialog-foot"><span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span></div>`;
+  searchDialog.showModal();
+  const input = $('#quick-search-input');
+  input.focus();
+  updateQuickSearch();
+  input.addEventListener('input', updateQuickSearch);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); moveQuickSearch(1); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); moveQuickSearch(-1); }
+    else if (event.key === 'Enter' && searchItems.length) { event.preventDefault(); selectQuickSearch(searchIndex); }
+  });
+}
+
+$('#quick-search-toggle')?.addEventListener('click', (event) => openQuickSearch(event.currentTarget));
+searchDialog?.addEventListener('click', (event) => {
+  if (event.target === searchDialog) { searchDialog.close(); return; }
+  const btn = event.target.closest('[data-search-idx]');
+  if (btn) selectQuickSearch(Number(btn.dataset.searchIdx));
+});
+searchDialog?.addEventListener('close', () => {
+  if (searchOpener?.isConnected) searchOpener.focus();
+  searchOpener = undefined;
+});
 $('#eco-toggle').addEventListener('click', (event) => {
   event.stopPropagation();
   const menu = $('#eco-menu');
@@ -494,18 +612,29 @@ $('#eco-toggle').addEventListener('click', (event) => {
 });
 document.addEventListener('click', (event) => {
   const menu = $('#eco-menu');
-  if (!menu.hidden && !menu.contains(event.target) && event.target !== $('#eco-toggle')) {
-    menu.hidden = true;
-    $('#eco-toggle').setAttribute('aria-expanded', 'false');
+  if (!menu.hidden && !menu.contains(event.target) && !$('#eco-toggle').contains(event.target)) {
+    closeEcoMenu();
   }
 });
 document.addEventListener('keydown', (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    if (searchDialog?.open) searchDialog.close();
+    else openQuickSearch(document.activeElement);
+    return;
+  }
+  const tag = document.activeElement?.tagName;
+  const editing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
+  if (event.key === '/' && !editing && !event.metaKey && !event.ctrlKey && !event.altKey && !dialog.open && !searchDialog?.open) {
+    event.preventDefault();
+    openQuickSearch(document.activeElement);
+    return;
+  }
   if (event.key === 'Escape' && !$('#eco-menu').hidden) {
-    $('#eco-menu').hidden = true;
-    $('#eco-toggle').setAttribute('aria-expanded', 'false');
+    closeEcoMenu();
     $('#eco-toggle').focus();
   }
-  if (event.key === 'Escape' && $('#sidebar').classList.contains('open') && !dialog.open) closeMenu(true);
+  if (event.key === 'Escape' && $('#sidebar').classList.contains('open') && !dialog.open && !searchDialog?.open) closeMenu(true);
 });
 document.addEventListener('click', (event) => {
   const target = event.target.closest('button, a');
